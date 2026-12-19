@@ -26,6 +26,16 @@ function setMode(agent){
   $("#btnAgent").setAttribute("aria-pressed",String(agent));
   window.scrollTo({top:0,behavior:"smooth"});
 }
+$("#cdBtn").addEventListener("click",function(){
+  var player=$("#songPlayer"),frame=$("#spotifyEmbed"),open=player.hidden;
+  if(open){frame.src=frame.getAttribute("data-src");player.hidden=false;}
+  else{player.hidden=true;frame.removeAttribute("src");}
+  this.setAttribute("aria-expanded",String(open));
+  this.setAttribute("aria-label",open
+    ?"Hide the Spotify player for my favourite song: Too Many Nights by Metro Boomin, Future and Don Toliver"
+    :"Play my favourite song: Too Many Nights by Metro Boomin, Future and Don Toliver");
+  beep(open?740:440,.08);
+});
 $("#btnHuman").addEventListener("click",function(){setMode(false);});
 $("#btnAgent").addEventListener("click",function(){setMode(true);});
 $("#copyBtn").addEventListener("click",function(){
@@ -275,9 +285,10 @@ $("#allBtn").addEventListener("click",function(){
     var tile=W<=640?480:960,tx;
     for(tx=0;tx<W+tile;tx+=tile){
       var yx=tx+(tile===480?104:178),bx=tx+(tile===480?356:742);
-      if(yx<W+70)flowers.push({kind:"yellow",cx:Math.min(yx,W-52),cy:40,stemW:8,leafY:66,leafW:16,
+      var yCx=Math.min(yx,W-52),bCx=Math.min(bx,W-44);
+      if(yx<W+70)flowers.push({kind:"yellow",cx:yCx,cy:40,stemW:8,leafY:66,leafW:16,
         speed:.8,phase:yx*.008});
-      if(bx<W+70)flowers.push({kind:"blue",cx:Math.min(bx,W-44),cy:54,stemW:6,leafY:74,leafW:12,
+      if(bx<W+70)flowers.push({kind:"blue",cx:bCx,cy:54,stemW:6,leafY:74,leafW:12,
         speed:.95,phase:bx*.008+1.3});
     }
   }
