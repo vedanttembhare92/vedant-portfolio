@@ -1,0 +1,40 @@
+# Vedant Tembhare
+
+Location: Nagpur, India
+
+Turning coffee into code and data into stories ;)
+
+## About
+
+Final-year B.Sc. Data Science student and aspiring Data Analyst based in Nagpur, India. Career goal: become a professional Data Analyst, pursue an M.Sc. in Data Science abroad, and eventually explore Data Engineering.
+
+## Skills
+
+- Python
+- SQL
+- Pandas and NumPy
+- Microsoft Power BI
+- Advanced Excel
+- Data Cleaning
+- Exploratory Data Analysis
+- Statistics
+- Machine Learning
+- Data Visualization
+- Data Engineering
+- ETL Pipelines
+
+## Featured project
+
+Walmart Sales Prediction — a machine learning project involving data preprocessing and exploratory analysis, historical sales analysis, feature engineering, and Random Forest Regression, evaluated with MAE, RMSE, and R². Best Random Forest R² score: 95.61%.
+
+## Other projects
+
+- Cafe Management Website — a responsive cafe website built using HTML, CSS and JavaScript. https://github.com/vedanttembhare92/cafe-management-website
+- Ibob Project 1 — Jupyter Notebook project. https://github.com/vedanttembhare92/Ibob-project-1
+- Project — https://github.com/vedanttembhare92/Project
+
+## Links
+
+- LinkedIn: https://www.linkedin.com/in/vedant-tembhare-aa834a2a1
+- GitHub: https://github.com/vedanttembhare92
+- Email: vedanttembhare72@gmail.com

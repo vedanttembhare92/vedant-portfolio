@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Vedant Tembhare</title>
+<meta name="description" content="Vedant Tembhare — Nagpur, India. Turning coffee into code and data into stories ;)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Press+Start+2P&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="controls">
+    <div class="toggle" role="group" aria-label="View mode">
+      <button id="btnHuman" aria-pressed="true">Human</button>
+      <button id="btnAgent" aria-pressed="false">Agent</button>
+    </div>
+    <div class="ctl-btns">
+      <button class="icon-btn" id="soundBtn" aria-label="Toggle sound" aria-pressed="true" title="Sound on/off">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path class="snd-waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      </button>
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Dark / light mode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="humanView">
+    <div class="hero" id="hero">
+      <canvas id="scene" width="960" height="360" aria-label="Animated pixel-art meadow banner. Press Play Fruit Run to play a mini game."></canvas>
+      <div class="hero-ui">
+        <div class="scene-dots" role="group" aria-label="Banner scene">
+          <button data-scene="0" class="on" aria-label="Day meadow scene"></button>
+          <button data-scene="1" aria-label="Sunset scene"></button>
+          <button data-scene="2" aria-label="Night scene"></button>
+        </div>
+        <button class="play-btn" id="playBtn">▶ Play Fruit Run</button>
+      </div>
+      <div class="game-hud">
+        <div class="score-box"><span class="pix">FRUIT RUN</span><br>Score <b id="score">0</b> · Best <b id="best">0</b></div>
+        <button class="exit-btn" id="exitBtn">✕ Exit game</button>
+      </div>
+      <div class="hint">Tap or Space to jump</div>
+      <div class="game-over" id="gameOver">
+        <div>
+          <p class="pix">GAME OVER</p>
+          <p id="finalScore">Score 0</p>
+          <div class="row">
+            <button class="play-btn" id="againBtn">Play again</button>
+            <button class="exit-btn" id="overExitBtn">Back to banner</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile">
+      <img class="photo" src="assets/images/profile.jpg" alt="Portrait of Vedant Tembhare" width="150" height="150">
+      <div class="profile-text">
+        <h1>Vedant Tembhare</h1>
+        <p class="loc"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Nagpur, India</p>
+        <p class="tagline">Turning coffee into code and data into stories ;)</p>
+      </div>
+      <div class="socials">
+        <a href="https://www.linkedin.com/in/vedant-tembhare-aa834a2a1" target="_blank" rel="noopener" aria-label="Vedant on LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.7-2 4 0 4.7 2.6 4.7 6V21h-4v-5.5c0-1.3 0-3-1.9-3s-2.2 1.4-2.2 2.9V21H9z"/></svg></a>
+        <a href="https://github.com/vedanttembhare92" target="_blank" rel="noopener" aria-label="Vedant on GitHub"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.9 10.9c.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.7 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 1.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg></a>
+        <a href="mailto:vedanttembhare72@gmail.com" aria-label="Email Vedant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></a>
+      </div>
+    </div>
+
+    <section aria-labelledby="aboutH">
+      <div class="sec-head"><h2 id="aboutH">About &amp; where I'm headed</h2><span class="pix">LEVEL 1</span></div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Education &amp; current focus<span class="now-badge">Now</span></h3>
+          <p>Final-year <b>B.Sc. in Data Science</b> student based in Nagpur, building toward a career as a professional Data Analyst. My day-to-day is Python, SQL, dashboards and digging through messy datasets until they tell a clear story.</p>
+          <div class="chips"><span class="chip">B.Sc. Data Science</span><span class="chip">Final year</span><span class="chip">Nagpur, India</span></div>
+        </div>
+        <div class="card">
+          <h3>The roadmap</h3>
+          <ol class="road">
+            <li><span class="step">1</span><span>Become a professional Data Analyst<small>Turn raw data into decisions with Python, SQL, Power BI &amp; Excel.</small></span></li>
+            <li><span class="step">2</span><span>Pursue an M.Sc. in Data Science abroad<small>Go deeper on statistics, machine learning and research.</small></span></li>
+            <li><span class="step">3</span><span>Explore Data Engineering<small>ETL pipelines and the systems that move data at scale.</small></span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="skillsH">
+      <div class="sec-head"><h2 id="skillsH">Skills &amp; interests</h2><span class="pix">INVENTORY</span></div>
+      <div class="grid3">
+        <div class="card">
+          <div class="skill-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg></div>
+          <h3>Languages &amp; tools</h3>
+          <p>The everyday toolkit for analysis and reporting.</p>
+          <div class="chips"><span class="chip">Python</span><span class="chip">SQL</span><span class="chip">Microsoft Power BI</span><span class="chip">Advanced Excel</span></div>
+        </div>
+        <div class="card">
+          <div class="skill-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></div>
+          <h3>Working with data</h3>
+          <p>Cleaning, exploring and visualising until patterns appear.</p>
+          <div class="chips"><span class="chip">Pandas</span><span class="chip">NumPy</span><span class="chip">Data Cleaning</span><span class="chip">Exploratory Data Analysis</span><span class="chip">Statistics</span><span class="chip">Data Visualization</span></div>
+        </div>
+        <div class="card">
+          <div class="skill-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 9v3a3 3 0 0 0 3 3h6"/></svg></div>
+          <h3>ML &amp; engineering</h3>
+          <p>Where I'm growing next — models and pipelines.</p>
+          <div class="chips"><span class="chip">Machine Learning</span><span class="chip">Data Engineering</span><span class="chip">ETL Pipelines</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="ghH">
+      <div class="sec-head"><h2 id="ghH">GitHub activity</h2><span class="pix">PROOF OF WORK</span></div>
+      <div class="card">
+        <div class="heat-top">
+          <div>
+            <p class="heat-count">10 contributions in the last year</p>
+            <p class="heat-sub">@vedanttembhare92 · snapshot from GitHub, 19 Dec 2026</p>
+          </div>
+          <a class="gh-link" href="https://github.com/vedanttembhare92" target="_blank" rel="noopener">View GitHub profile ↗</a>
+        </div>
+        <div class="months" aria-hidden="true"><span>Dec</span><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+        <div class="heat" id="heat" role="img" aria-label="GitHub contribution heatmap: 10 contributions in the last year, on 13 May, 20 August, 23 September and 19 November 2026"></div>
+        <div class="heat-legend">
+          <span>Every dark square is a day I shipped something.</span>
+          <span>Less<span class="legend-cells"><i style="background:var(--heat0)"></i><i style="background:#d4d4d4"></i><i style="background:#737373"></i><i style="background:var(--heat4)"></i></span>More</span>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="featH">
+      <div class="sec-head"><h2 id="featH">Featured projects</h2><span class="pix">BOSS LEVEL</span></div>
+      <div class="card feat">
+        <div class="feat-body">
+          <h3 style="font-size:27px">Walmart Sales Prediction</h3>
+          <p>A machine learning project that predicts Walmart sales from historical data — preprocessing and exploratory analysis, feature engineering, then a Random Forest Regression model evaluated with MAE, RMSE and R².</p>
+          <div class="pipe"><span>Preprocess</span><b>→</b><span>EDA</span><b>→</b><span>Feature engineering</span><b>→</b><span>Random Forest</span><b>→</b><span>Evaluate</span></div>
+          <div class="chips"><span class="chip">Python</span><span class="chip">Pandas</span><span class="chip">Machine Learning</span><span class="chip">Random Forest</span></div>
+          <div class="btn-row"><button class="btn" data-open="walmart">Project details</button><a class="btn ghost" href="https://github.com/vedanttembhare92" target="_blank" rel="noopener">GitHub ↗</a></div>
+        </div>
+        <div class="feat-visual" aria-hidden="true">
+          <div class="bars"><i style="height:32%"></i><i style="height:45%"></i><i style="height:40%"></i><i style="height:58%"></i><i style="height:66%"></i><i style="height:78%"></i><i class="hot" style="height:96%"></i></div>
+          <p class="r2">95.61%<small>Best Random Forest R² score</small></p>
+          <div class="metric-row"><span>MAE</span><span>RMSE</span><span>R²</span></div>
+        </div>
+      </div>
+
+      <div class="card feat" style="margin-top:16px">
+        <div class="feat-body">
+          <h3 style="font-size:27px">Cafe Management Website</h3>
+          <p>A responsive cafe website built using HTML, CSS and JavaScript — my front-end build, and proof I enjoy shipping things people can actually click on.</p>
+          <div class="chips"><span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JavaScript</span><span class="chip">Responsive design</span></div>
+          <div class="btn-row"><button class="btn" data-open="cafe">Project details</button><a class="btn ghost" href="https://github.com/vedanttembhare92/cafe-management-website" target="_blank" rel="noopener">View repo ↗</a></div>
+        </div>
+        <div class="feat-visual cafe-visual" aria-hidden="true">
+          <p class="pix">CAFE<br>OPEN DAILY</p>
+          <div class="metric-row"><span>Menu</span><span>Responsive</span><span>Vanilla JS</span></div>
+        </div>
+      </div>
+
+      <button class="btn ghost all-btn" id="allBtn" aria-expanded="false">All projects →</button>
+    </section>
+
+    <section id="allProjects" aria-labelledby="allH">
+      <div class="sec-head"><h2 id="allH">What I've built.</h2><span class="pix">TAP A CHEST</span></div>
+      <div class="chest-grid" id="chestGrid"></div>
+    </section>
+
+    <div class="motto">
+      <p class="pix">GROWING ONE LINE<br>OF CODE AT A TIME</p>
+      <p>Small, consistent steps — in data, in code, and in everything I'm learning.</p>
+    </div>
+
+    <section aria-labelledby="contactH">
+      <div class="card footer">
+        <h2 id="contactH">Let's talk data</h2>
+        <p style="max-width:520px;margin:0 auto">Open to Data Analyst opportunities, internships, collaborations and conversations about data. The fastest way to reach me is email.</p>
+        <p style="margin:18px 0 4px"><a class="email" href="mailto:vedanttembhare72@gmail.com">vedanttembhare72@gmail.com</a></p>
+        <div class="btn-row" style="justify-content:center">
+          <a class="btn" href="mailto:vedanttembhare72@gmail.com">Send an email</a>
+          <a class="btn ghost" href="https://www.linkedin.com/in/vedant-tembhare-aa834a2a1" target="_blank" rel="noopener">LinkedIn ↗</a>
+          <a class="btn ghost" href="https://github.com/vedanttembhare92" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+        <p class="copyright">© 2026 Vedant Tembhare · Nagpur, India</p>
+      </div>
+    </section>
+
+    <svg class="grass" viewBox="0 0 960 54" preserveAspectRatio="none" aria-hidden="true">
+      <defs><pattern id="gp" width="64" height="54" patternUnits="userSpaceOnUse">
+        <rect y="34" width="64" height="20" fill="#2e9e5b"/>
+        <rect x="4" y="22" width="5" height="14" fill="#2e9e5b"/><rect x="16" y="16" width="5" height="20" fill="#46c173"/>
+        <rect x="30" y="24" width="5" height="12" fill="#2e9e5b"/><rect x="46" y="18" width="5" height="18" fill="#46c173"/>
+        <rect x="57" y="26" width="5" height="10" fill="#2e9e5b"/>
+        <rect x="14" y="10" width="9" height="9" fill="#f59e42"/><rect x="17" y="13" width="3" height="3" fill="#fff3d6"/>
+        <rect x="44" y="12" width="9" height="9" fill="#e05260"/><rect x="47" y="15" width="3" height="3" fill="#ffe3e6"/>
+      </pattern></defs>
+      <rect width="960" height="54" fill="url(#gp)"/>
+    </svg>
+  </div>
+
+  <div id="agentView">
+    <div class="agent-card">
+      <div class="agent-bar">
+        <span class="pix">AGENT VIEW · MARKDOWN</span>
+        <button class="copy-btn" id="copyBtn">Copy profile</button>
+      </div>
+      <pre id="agentText"># Vedant Tembhare
+
+Location: Nagpur, India
+
+Turning coffee into code and data into stories ;)
+
+## Career goal
+Become a professional Data Analyst, pursue an M.Sc. in Data Science abroad, and eventually explore Data Engineering.
+
+## Skills
+- Languages &amp; tools: Python, SQL, Microsoft Power BI, Advanced Excel
+- Working with data: Pandas, NumPy, Data Cleaning, Exploratory Data Analysis, Statistics, Data Visualization
+- ML &amp; engineering: Machine Learning, Data Engineering, ETL Pipelines
+
+## Featured project
+### Walmart Sales Prediction
+Machine learning project: data preprocessing and exploratory analysis, historical sales analysis, feature engineering, Random Forest Regression, evaluated with MAE, RMSE and R². Best Random Forest R² score: 95.61%.
+
+## Other projects
+- Cafe Management Website — responsive cafe website built with HTML, CSS and JavaScript. https://github.com/vedanttembhare92/cafe-management-website
+- Ibob Project 1 — Jupyter Notebook project. https://github.com/vedanttembhare92/Ibob-project-1
+- Project — https://github.com/vedanttembhare92/Project
+
+## Links
+- Email: vedanttembhare72@gmail.com
+- LinkedIn: https://www.linkedin.com/in/vedant-tembhare-aa834a2a1
+- GitHub: https://github.com/vedanttembhare92 (10 contributions in the last year, as of 19 Dec 2026)</pre>
+    </div>
+  </div>
+</div>
+
+<svg class="bee" id="bee" viewBox="0 0 48 48" aria-hidden="true">
+  <ellipse class="wing" cx="17" cy="13" rx="8" ry="11" fill="rgba(190,230,250,.9)"/>
+  <ellipse class="wing" cx="32" cy="13" rx="8" ry="11" fill="rgba(190,230,250,.75)"/>
+  <rect x="12" y="20" width="24" height="19" rx="8" fill="#f7c948"/>
+  <rect x="19" y="20" width="5" height="19" fill="#33302a"/><rect x="29" y="20" width="5" height="19" fill="#33302a"/>
+  <circle cx="15" cy="28" r="2.4" fill="#33302a"/>
+  <path d="M36 29l7 3-7 3z" fill="#33302a"/>
+</svg>
+
+<div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <button class="modal-close" id="modalClose" aria-label="Close project details">✕</button>
+    <h3 id="modalTitle"></h3>
+    <p class="kind" id="modalKind"></p>
+    <p id="modalDesc"></p>
+    <ul id="modalFeats"></ul>
+    <div class="chips" id="modalChips"></div>
+    <div class="btn-row" id="modalLinks"></div>
+  </div>
+</div>
+
+
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>
