@@ -153,9 +153,7 @@ section{margin-top:44px}
 .footer h2{font-family:"Manrope",system-ui,sans-serif;font-size:clamp(26px,4.4vw,34px);margin:0 0 8px}
 .footer .email{font-size:clamp(16px,3vw,20px);font-weight:800;word-break:break-all}
 .copyright{color:var(--muted);font-weight:600;font-size:14px;margin:20px 0 0}
-.grass{display:block;width:100vw;height:110px;margin-top:38px;margin-left:calc(50% - 50vw)}
-.grass-fill{fill:url(#gpWide)}
-@media(max-width:640px){.grass-fill{fill:url(#gpNarrow)}}
+.grass{display:block;width:100%;max-width:none;height:110px;margin-top:38px}
 html,body{overflow-x:clip}
 .bee{position:fixed;right:14px;top:120px;width:42px;height:42px;z-index:40;pointer-events:none;transition:top .25s ease-out;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
 .bee .wing{transform-origin:50% 90%;animation:flap .18s infinite alternate ease-in-out}
@@ -164,7 +162,7 @@ html,body{overflow-x:clip}
 @media(prefers-reduced-motion:reduce){.bee{display:none}html{scroll-behavior:auto}}
 #agentView{display:none;padding-bottom:60px}
 body.agent #agentView{display:block}
-body.agent #humanView,body.agent .bee{display:none}
+body.agent #humanView,body.agent .bee,body.agent .grass{display:none}
 .agent-card{background:#000000;color:#f5f5f5;border-radius:18px;padding:22px;border:1px solid #262626}
 .agent-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .agent-bar .pix{font-size:11px;color:#a3a3a3}
