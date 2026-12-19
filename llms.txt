@@ -8,20 +8,11 @@ Turning coffee into code and data into stories ;)
 
 Personality first, résumé second ;) For education and professional details, see LinkedIn: https://www.linkedin.com/in/vedant-tembhare-aa834a2a1
 
-## Skills
+## My toolkit
 
-- Python
-- SQL
-- Pandas and NumPy
-- Microsoft Power BI
-- Advanced Excel
-- Data Cleaning
-- Exploratory Data Analysis
-- Statistics
-- Machine Learning
-- Data Visualization
-- Data Engineering
-- ETL Pipelines
+- Languages & tools: Python, SQL, Power BI, Excel
+- Data & analysis: Pandas, NumPy, Data Cleaning, Exploratory Data Analysis, Data Visualization, Statistics
+- Currently exploring: Machine Learning, ETL, Data Engineering
 
 ## Featured project
 
