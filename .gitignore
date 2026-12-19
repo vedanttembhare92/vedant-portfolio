@@ -1,0 +1,18 @@
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editors and IDEs
+.vscode/
+.idea/
+*.swp
+*~
+
+# Node (only if a local dev server is used)
+node_modules/
+npm-debug.log*
+
+# Logs and temporary files
+*.log
+*.tmp
