@@ -40,11 +40,11 @@ $("#copyBtn").addEventListener("click",function(){
   else fallback();
 });
 (function(){
-  var active={"21,3":"1 contribution on 13 May 2026","35,4":"3 contributions on 20 Aug 2026","40,3":"3 contributions on 23 Sep 2026","48,4":"3 contributions on 19 Nov 2026"};
+  var active={"21,3":[1,"1 contribution on 13 May 2026"],"35,4":[3,"3 contributions on 20 Aug 2026"],"40,3":[3,"3 contributions on 23 Sep 2026"],"48,4":[3,"3 contributions on 19 Nov 2026"]};
   var heat=$("#heat"),html="";
   for(var c=0;c<53;c++){html+='<div class="col">';
     for(var r=0;r<7;r++){var k=c+","+r;
-      html+='<div class="cell'+(active[k]?" l4":"")+'"'+(active[k]?' title="'+active[k]+'"':"")+'></div>';}
+      html+='<div class="cell'+(active[k]?" l"+active[k][0]:"")+'"'+(active[k]?' title="'+active[k][1]+'"':"")+'></div>';}
     html+="</div>";}
   heat.innerHTML=html;
 })();
