@@ -1,0 +1,221 @@
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var themeBtn=$("#themeBtn");
+function setTheme(t){document.documentElement.setAttribute("data-theme",t);themeBtn.setAttribute("aria-label",t==="dark"?"Switch to light mode":"Switch to dark mode");}
+setTheme(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+themeBtn.addEventListener("click",function(){setTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");});
+var soundOn=true,audioCtx=null;
+$("#soundBtn").addEventListener("click",function(){
+  soundOn=!soundOn;this.setAttribute("aria-pressed",String(soundOn));
+  this.querySelector(".snd-waves").style.opacity=soundOn?"1":".25";
+});
+function beep(freq,dur){
+  if(!soundOn)return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type="square";o.frequency.value=freq;g.gain.setValueAtTime(.06,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);
+    o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+function setMode(agent){
+  document.body.classList.toggle("agent",agent);
+  $("#btnHuman").setAttribute("aria-pressed",String(!agent));
+  $("#btnAgent").setAttribute("aria-pressed",String(agent));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+$("#btnHuman").addEventListener("click",function(){setMode(false);});
+$("#btnAgent").addEventListener("click",function(){setMode(true);});
+$("#copyBtn").addEventListener("click",function(){
+  var btn=this,text=$("#agentText").textContent;
+  function done(){btn.textContent="Copied ✓";setTimeout(function(){btn.textContent="Copy profile";},2000);}
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");done();}catch(e){btn.textContent="Copy failed";}
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fallback);}
+  else fallback();
+});
+(function(){
+  var active={"21,3":"1 contribution on 13 May 2026","35,4":"3 contributions on 20 Aug 2026","40,3":"3 contributions on 23 Sep 2026","48,4":"3 contributions on 19 Nov 2026"};
+  var heat=$("#heat"),html="";
+  for(var c=0;c<53;c++){html+='<div class="col">';
+    for(var r=0;r<7;r++){var k=c+","+r;
+      html+='<div class="cell'+(active[k]?" l4":"")+'"'+(active[k]?' title="'+active[k]+'"':"")+'></div>';}
+    html+="</div>";}
+  heat.innerHTML=html;
+})();
+var PROJECTS={
+  walmart:{name:"Walmart Sales Prediction",kind:"Machine Learning · Featured",color:"#8a5a2b",gem:"#46c173",
+    desc:"A machine learning project that predicts Walmart sales from historical data, from raw preprocessing all the way to an evaluated Random Forest model.",
+    feats:["Data preprocessing and exploratory analysis","Historical sales analysis","Feature engineering","Random Forest Regression","Model evaluation using MAE, RMSE and R²","Best Random Forest R² score: 95.61%"],
+    tech:["Python","Pandas","NumPy","Machine Learning","Random Forest"],
+    links:[["GitHub profile ↗","https://github.com/vedanttembhare92"]]},
+  cafe:{name:"Cafe Management Website",kind:"Web · HTML / CSS / JavaScript",color:"#a05c22",gem:"#f59e42",
+    desc:"A responsive cafe website built using HTML, CSS and JavaScript.",
+    feats:["Responsive layout for phone and desktop","Built with plain HTML, CSS and JavaScript","Cafe menu and browsing experience"],
+    tech:["HTML","CSS","JavaScript"],
+    links:[["View repo ↗","https://github.com/vedanttembhare92/cafe-management-website"]]},
+  ibob:{name:"Ibob Project 1",kind:"Jupyter Notebook",color:"#6b4a8a",gem:"#57b8d6",
+    desc:"A Jupyter Notebook project from my GitHub — hands-on notebook work as I build my data science skills.",
+    feats:["Notebook-based exploration and analysis","Part of my public GitHub learning journey"],
+    tech:["Jupyter Notebook","Python"],
+    links:[["View repo ↗","https://github.com/vedanttembhare92/Ibob-project-1"]]},
+  project:{name:"Project",kind:"GitHub repository",color:"#3f6b4f",gem:"#e05260",
+    desc:"A public project repository on my GitHub profile.",
+    feats:["Open the repository to see the code and README"],
+    tech:["GitHub"],
+    links:[["View repo ↗","https://github.com/vedanttembhare92/Project"]]}
+};
+function chestSVG(p){
+  return '<svg viewBox="0 0 96 80" aria-hidden="true">'
+  +'<rect x="8" y="26" width="80" height="46" rx="4" fill="'+p.color+'"/>'
+  +'<rect x="8" y="14" width="80" height="20" rx="9" fill="'+p.color+'"/>'
+  +'<rect x="8" y="14" width="80" height="7" rx="3" fill="rgba(255,255,255,.25)"/>'
+  +'<rect x="8" y="32" width="80" height="6" fill="rgba(0,0,0,.28)"/>'
+  +'<rect x="14" y="14" width="7" height="58" fill="rgba(0,0,0,.22)"/><rect x="75" y="14" width="7" height="58" fill="rgba(0,0,0,.22)"/>'
+  +'<rect x="41" y="28" width="14" height="18" rx="3" fill="#f7c948"/><rect x="45" y="34" width="6" height="7" fill="#7a5410"/>'
+  +'<rect x="44" y="4" width="8" height="8" transform="rotate(45 48 8)" fill="'+p.gem+'"/></svg>';
+}
+(function(){
+  var grid=$("#chestGrid"),html="";
+  Object.keys(PROJECTS).forEach(function(id){var p=PROJECTS[id];
+    html+='<button class="chest" data-open="'+id+'" aria-label="Open '+p.name+' details">'+chestSVG(p)
+      +'<span class="name">'+p.name+'</span><span class="kind">'+p.kind+'</span><span class="open-hint">Open chest →</span></button>';});
+  grid.innerHTML=html;
+})();
+var lastFocus=null;
+function openProject(id){
+  var p=PROJECTS[id];if(!p)return;lastFocus=document.activeElement;
+  $("#modalTitle").textContent=p.name;$("#modalKind").textContent=p.kind;$("#modalDesc").textContent=p.desc;
+  $("#modalFeats").innerHTML=p.feats.map(function(f){return "<li>"+f+"</li>";}).join("");
+  $("#modalChips").innerHTML=p.tech.map(function(t){return '<span class="chip">'+t+"</span>";}).join("");
+  $("#modalLinks").innerHTML=p.links.map(function(l){return '<a class="btn" target="_blank" rel="noopener" href="'+l[1]+'">'+l[0]+"</a>";}).join("");
+  $("#modalBack").classList.add("show");$("#modalClose").focus();beep(660,.09);
+}
+function closeProject(){$("#modalBack").classList.remove("show");if(lastFocus&&lastFocus.focus)lastFocus.focus();}
+document.addEventListener("click",function(e){
+  var t=e.target.closest?e.target.closest("[data-open]"):null;if(t)openProject(t.getAttribute("data-open"));
+});
+$("#modalClose").addEventListener("click",closeProject);
+$("#modalBack").addEventListener("click",function(e){if(e.target===this)closeProject();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeProject();});
+$("#allBtn").addEventListener("click",function(){
+  var s=$("#allProjects"),open=s.classList.toggle("open");
+  this.setAttribute("aria-expanded",String(open));
+  this.textContent=open?"Hide all projects ↑":"All projects →";
+  if(open)s.scrollIntoView({behavior:"smooth",block:"start"});
+});
+(function(){
+  var bee=$("#bee");
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  function move(){
+    var max=document.documentElement.scrollHeight-window.innerHeight;
+    var p=max>0?window.scrollY/max:0;
+    bee.style.top=(190+p*Math.max(0,window.innerHeight-230))+"px";
+    bee.style.transform="rotate("+Math.sin(window.scrollY/90)*9+"deg)";
+  }
+  window.addEventListener("scroll",move,{passive:true});window.addEventListener("resize",move);move();
+})();
+(function(){
+  var cv=$("#scene"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height,U=8;
+  var scenes=[
+    {sky:["#7fd0f2","#a8e2f7","#d8f4e4"],sun:"#ffd93d",hill1:"#7cc95e",hill2:"#4da84e",ground:"#3d9e57",dirt:"#8a5a2b",tree:"#2e7d46",trunk:"#7a4a21",cloud:"#ffffff"},
+    {sky:["#ff9e64","#ffb98a","#ffe3b3"],sun:"#ffdf6b",hill1:"#c97b4a",hill2:"#9e5a34",ground:"#7d8a3d",dirt:"#6e4520",tree:"#5d6b2e",trunk:"#5d3a1a",cloud:"#ffe8d6"},
+    {sky:["#14264a","#1d3a66","#2a4a7a"],sun:"#f4f1de",hill1:"#24402e",hill2:"#1a3324",ground:"#1e4d33",dirt:"#4a3018",tree:"#14301f",trunk:"#3a2612",cloud:"#33507e"}
+  ];
+  var sceneIdx=0,playing=false,over=false,t=0,lastSceneSwap=Date.now();
+  var dots=document.querySelectorAll(".scene-dots button");
+  function setScene(i){sceneIdx=i;dots.forEach(function(d,j){d.classList.toggle("on",j===i);});}
+  dots.forEach(function(d){d.addEventListener("click",function(){setScene(+d.getAttribute("data-scene"));lastSceneSwap=Date.now();});});
+  function px(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x/U)*U,Math.round(y/U)*U,w,h);}
+  function drawWorld(sc,scroll){
+    var i,x,y;
+    for(i=0;i<3;i++){ctx.fillStyle=sc.sky[i];ctx.fillRect(0,i*H/3,W,H/3+1);}
+    px(W-190,44,56,56,sc.sun);px(W-182,36,40,72,sc.sun);px(W-198,52,72,40,sc.sun);
+    if(sceneIdx===2){px(W-178,56,14,14,"#d8d2ba");px(W-156,78,10,10,"#d8d2ba");
+      ctx.fillStyle="#ffffff";for(i=0;i<46;i++){ctx.fillRect((i*197)%W,(i*89)%150+8,4,4);}}
+    ctx.fillStyle=sc.cloud;
+    for(i=0;i<4;i++){x=((i*300+140-(t*14+i*40)%(W+320))%(W+320))-160;y=34+i*30;
+      ctx.fillRect(x,y,88,20);ctx.fillRect(x+18,y-14,52,16);ctx.fillRect(x+8,y+16,66,10);}
+    var bars=[46,78,58,104,84,128,108,146];
+    ctx.fillStyle=sc.hill1;ctx.globalAlpha=.55;
+    for(i=0;i<bars.length;i++){var bx=i*(W/bars.length)-((scroll*.25)%(W/bars.length));
+      ctx.fillRect(bx,H-64-bars[i],W/bars.length-14,bars[i]);}ctx.globalAlpha=1;
+    ctx.fillStyle=sc.hill2;ctx.beginPath();ctx.moveTo(0,H-64);
+    for(x=0;x<=W;x+=16){y=H-118+Math.sin((x+scroll*.5)/150)*26;ctx.lineTo(x,y);}
+    ctx.lineTo(W,H-64);ctx.closePath();ctx.fill();
+    for(i=0;i<6;i++){x=((i*190+70-(scroll*.7)%(W+200))%(W+200))-100;var gy=H-96+Math.sin((x+scroll*.5)/150)*10;
+      px(x+14,gy+34,12,30,sc.trunk);px(x,gy,40,24,sc.tree);px(x+6,gy-18,28,20,sc.tree);px(x+12,gy-32,16,16,sc.tree);}
+    ctx.fillStyle=sc.ground;ctx.fillRect(0,H-64,W,26);
+    ctx.fillStyle=sc.dirt;ctx.fillRect(0,H-38,W,38);
+    ctx.fillStyle="rgba(0,0,0,.18)";
+    for(i=0;i<26;i++){x=((i*83-(scroll)%(W+60))%(W+60))-30;ctx.fillRect(x,H-28+(i%3)*9,22,6);}
+    var fc=["#f59e42","#e05260","#ffffff","#ffd93d"];
+    for(i=0;i<18;i++){x=((i*131+30-(scroll)%(W+60))%(W+60))-30;y=H-58+(i%2)*10;
+      ctx.fillStyle=fc[i%4];ctx.fillRect(x,y,8,8);ctx.fillStyle="#fff7d6";ctx.fillRect(x+2,y+2,4,4);}
+  }
+  function drawRunner(x,y,frame){
+    var leg=frame%2;
+    px(x+8,y-58,26,10,"#46c173");px(x+16,y-70,10,14,"#46c173");
+    px(x+2,y-52,38,34,"#f7c948");
+    px(x+2,y-30,38,6,"#33302a");
+    px(x+28,y-44,7,7,"#33302a");
+    px(x+36,y-38,6,5,"#e05260");
+    px(x+6,y-18+(leg?0:4),11,16,"#33302a");px(x+25,y-18+(leg?4:0),11,16,"#33302a");
+  }
+  function drawRock(x){var gy=H-64;px(x,gy-30,44,30,"#8d99a6");px(x+6,gy-42,30,14,"#a7b4c0");px(x+10,gy-24,10,8,"#6e7b88");}
+  function drawFruit(x,y){px(x+4,y+8,22,22,"#e05260");px(x+8,y+4,14,8,"#e05260");px(x+13,y-6,5,11,"#7a4a21");px(x+18,y-9,13,8,"#46c173");px(x+9,y+13,6,6,"rgba(255,255,255,.65)");}
+  var idleScroll=0;
+  function banner(){
+    if(playing)return;
+    t+=.016;idleScroll+=.7;
+    if(Date.now()-lastSceneSwap>6000){setScene((sceneIdx+1)%3);lastSceneSwap=Date.now();}
+    drawWorld(scenes[sceneIdx],idleScroll);
+    drawRunner(120+Math.sin(t*1.4)*8,H-64,Math.floor(t*7));
+    drawFruit(300+Math.sin(t*2)*6,H-150+Math.cos(t*2.4)*8);
+    drawFruit(640,H-170+Math.sin(t*2+2)*9);
+    requestAnimationFrame(banner);
+  }
+  banner();
+  var hero=$("#hero"),score=0,best=0,speed=6,vy=0,groundY=H-64,py=groundY,rocks=[],fruits=[],frame=0,spawnT=0,fruitT=0,scroll=0,raf=null;
+  function reset(){score=0;speed=6;vy=0;py=groundY;rocks=[];fruits=[];spawnT=70;fruitT=60;over=false;
+    $("#score").textContent="0";$("#gameOver").classList.remove("show");}
+  function jump(){if(playing&&!over&&py>=groundY-1){vy=-17.5;beep(520,.09);}}
+  function step(){
+    if(!playing)return;
+    frame++;scroll+=speed;speed=Math.min(13,speed+.004);t+=.016;
+    vy+=1.05;py+=vy;if(py>groundY){py=groundY;vy=0;}
+    if(--spawnT<=0){rocks.push({x:W+40});spawnT=Math.max(62,105+Math.random()*80-speed*3);}
+    if(--fruitT<=0){fruits.push({x:W+40,y:groundY-96-Math.random()*70});fruitT=130+Math.random()*140;}
+    var rx=130,rw=42,rh=70;
+    rocks.forEach(function(r){r.x-=speed;});fruits.forEach(function(f){f.x-=speed;});
+    rocks=rocks.filter(function(r){return r.x>-70;});fruits=fruits.filter(function(f){return f.x>-50&&!f.got;});
+    fruits.forEach(function(f){
+      if(f.x<rx+rw&&f.x+30>rx&&f.y<py&&f.y+30>py-rh){f.got=true;score+=10;$("#score").textContent=score;beep(880,.1);}});
+    var hit=rocks.some(function(r){return r.x+8<rx+rw-8&&r.x+38>rx+8&&py>groundY-40;});
+    drawWorld(scenes[sceneIdx],scroll);
+    fruits.forEach(function(f){drawFruit(f.x,f.y);});
+    rocks.forEach(function(r){drawRock(r.x);});
+    drawRunner(rx,py,Math.floor(frame/6));
+    if(hit){over=true;best=Math.max(best,score);$("#best").textContent=best;
+      $("#finalScore").textContent="You collected "+(score/10)+" fruit · Score "+score+" · Best "+best;
+      $("#gameOver").classList.add("show");beep(180,.3);return;}
+    raf=requestAnimationFrame(step);
+  }
+  function startGame(){playing=true;hero.classList.add("playing");reset();beep(660,.1);
+    cancelAnimationFrame(raf);raf=requestAnimationFrame(step);}
+  function exitGame(){playing=false;hero.classList.remove("playing");$("#gameOver").classList.remove("show");
+    cancelAnimationFrame(raf);lastSceneSwap=Date.now();banner();}
+  $("#playBtn").addEventListener("click",startGame);
+  $("#againBtn").addEventListener("click",startGame);
+  $("#exitBtn").addEventListener("click",exitGame);
+  $("#overExitBtn").addEventListener("click",exitGame);
+  cv.addEventListener("pointerdown",function(){if(playing)jump();});
+  document.addEventListener("keydown",function(e){
+    if(playing&&(e.code==="Space"||e.code==="ArrowUp")){e.preventDefault();jump();}
+  });
+})();
