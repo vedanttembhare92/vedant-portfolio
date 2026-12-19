@@ -4,13 +4,13 @@
   --ink:#111111; --muted:#666666; --line:#e5e5e5;
   --accent:#111111; --accent-ink:#ffffff; --chip:#f5f5f5;
   --shadow:none;
-  --heat0:#eeeeee; --heat4:#111111;
+  --heat0:#ebedf0; --heat1:#9be9a8; --heat2:#40c463; --heat3:#30a14e; --heat4:#216e39;
 }
 [data-theme="dark"]{
   --bg:#000000; --bg2:#000000; --card:#0a0a0a; --card2:#111111;
   --ink:#f5f5f5; --muted:#a3a3a3; --line:#262626;
   --accent:#f5f5f5; --accent-ink:#000000; --chip:#171717;
-  --heat0:#1c1c1c; --heat4:#f5f5f5;
+  --heat0:#21262d; --heat1:#0e4429; --heat2:#006d32; --heat3:#26a641; --heat4:#39d353;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -95,15 +95,23 @@ section{margin-top:44px}
   .tool-group+.tool-group{border-left:0;border-top:1px solid var(--line)}
 }
 @media(prefers-reduced-motion:reduce){.toolkit .chip{transition:none}.toolkit .chip:hover{transform:none}}
+.heat-card{border-radius:26px;padding:28px}
 .heat-top{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start}
-.heat-count{font-family:"Manrope",system-ui,sans-serif;font-size:22px;margin:0;color:var(--ink)}
-.heat-sub{color:var(--muted);font-weight:600;margin:2px 0 0;font-size:14px}
-.gh-link{font-weight:700;text-decoration:none;background:var(--card);border:1px solid var(--line);padding:10px 16px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;gap:8px}
-.months{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:800;margin:18px 0 6px}
-.heat{display:flex;gap:2.5px}
-.heat .col{display:flex;flex-direction:column;gap:2.5px;flex:1}
-.heat .cell{aspect-ratio:1;border-radius:2.5px;background:var(--heat0);min-width:0}
+.heat-count{font-family:"Manrope",system-ui,sans-serif;font-size:clamp(26px,4vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0;color:var(--ink)}
+.heat-year{color:var(--muted);font-weight:500;margin:3px 0 0;font-size:clamp(19px,3vw,24px);line-height:1.2}
+.heat-sub{color:var(--muted);font-weight:600;margin:9px 0 0;font-size:13.5px}
+.gh-link{font-weight:600;font-size:19px;color:var(--muted);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;gap:9px;padding:6px 2px}
+.gh-link svg{width:24px;height:24px;color:var(--ink);flex:none}
+.gh-link:hover{color:var(--ink)}
+.months{display:flex;justify-content:space-between;color:var(--muted);font-size:12.5px;font-weight:600;margin:20px 0 8px}
+.heat{display:flex;gap:3px}
+.heat .col{display:flex;flex-direction:column;gap:3px;flex:1}
+.heat .cell{aspect-ratio:1;border-radius:24%;background:var(--heat0);min-width:0}
+.heat .cell.l1{background:var(--heat1)}
+.heat .cell.l2{background:var(--heat2)}
+.heat .cell.l3{background:var(--heat3)}
 .heat .cell.l4{background:var(--heat4)}
+@media(max-width:640px){.heat-card{padding:22px 18px}.heat{gap:2px}.heat .col{gap:2px}.months{font-size:10.5px}}
 .heat-legend{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--muted);font-size:13px;font-weight:700;flex-wrap:wrap;gap:8px}
 .legend-cells{display:inline-flex;gap:3px;vertical-align:-2px;margin:0 5px}
 .legend-cells i{width:12px;height:12px;border-radius:3px;display:block}
@@ -145,7 +153,10 @@ section{margin-top:44px}
 .footer h2{font-family:"Manrope",system-ui,sans-serif;font-size:clamp(26px,4.4vw,34px);margin:0 0 8px}
 .footer .email{font-size:clamp(16px,3vw,20px);font-weight:800;word-break:break-all}
 .copyright{color:var(--muted);font-weight:600;font-size:14px;margin:20px 0 0}
-.grass{display:block;width:100%;height:54px;margin-top:34px}
+.grass{display:block;width:100vw;height:110px;margin-top:38px;margin-left:calc(50% - 50vw)}
+.grass-fill{fill:url(#gpWide)}
+@media(max-width:640px){.grass-fill{fill:url(#gpNarrow)}}
+html,body{overflow-x:clip}
 .bee{position:fixed;right:14px;top:120px;width:42px;height:42px;z-index:40;pointer-events:none;transition:top .25s ease-out;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
 .bee .wing{transform-origin:50% 90%;animation:flap .18s infinite alternate ease-in-out}
 @keyframes flap{from{transform:scaleY(.55)}to{transform:scaleY(1.15)}}
