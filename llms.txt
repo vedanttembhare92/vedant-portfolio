@@ -8,11 +8,11 @@ Turning coffee into code and data into stories ;)
 
 Personality first, résumé second ;) For education and professional details, see LinkedIn: https://www.linkedin.com/in/vedant-tembhare-aa834a2a1
 
-## My toolkit
+## My Tech Space
 
-- Languages & tools: Python, SQL, Power BI, Excel
-- Data & analysis: Pandas, NumPy, Data Cleaning, Exploratory Data Analysis, Data Visualization, Statistics
-- Currently exploring: Machine Learning, ETL, Data Engineering
+My digital playground (things I'm into): Data & Insights, Generative AI, Intelligent Systems, Automation.
+
+What fascinates me (areas of curiosity): Data Storytelling, AI Agents, Big Data, Predictive Thinking, Data Pipelines, Emerging Tech.
 
 ## Featured project
 
@@ -28,4 +28,6 @@ Walmart Sales Prediction — a machine learning project involving data preproces
 
 - LinkedIn: https://www.linkedin.com/in/vedant-tembhare-aa834a2a1
 - GitHub: https://github.com/vedanttembhare92
-- Email: vedanttembhare72@gmail.com
+- Instagram: https://www.instagram.com/vedanttembhare_/
+
+Favourite song: Too Many Nights — Metro Boomin, Future, Don Toliver. Listen on Spotify: https://open.spotify.com/track/2Hh3ETdQKrmSI3QS0hme7g
