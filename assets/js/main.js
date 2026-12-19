@@ -219,3 +219,162 @@ $("#allBtn").addEventListener("click",function(){
     if(playing&&(e.code==="Space"||e.code==="ArrowUp")){e.preventDefault();jump();}
   });
 })();
+(function(){
+  var cv=$("#grass");
+  if(!cv||!cv.getContext)return;
+  var ctx=cv.getContext("2d"),H=110,GROUND=86;
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var W=0,back=[],front=[],speckles=[],flowers=[];
+  function rng(seed){
+    return function(){
+      seed|=0;seed=seed+0x6D2B79F5|0;
+      var t=Math.imul(seed^seed>>>15,1|seed);
+      t=t+Math.imul(t^t>>>7,61|t)^t;
+      return((t^t>>>14)>>>0)/4294967296;
+    };
+  }
+  function pick(rand,arr){return arr[Math.floor(rand()*arr.length)];}
+  function build(){
+    var rand,x,w,top;
+    back=[];rand=rng(11235813);
+    for(x=-18;x<W+18;){
+      w=9+Math.floor(rand()*4);
+      back.push({x:x,w:w,top:14+rand()*48,color:pick(rand,["#256b2a","#2b7a30"]),
+        tip:null,bandY:0,amp:1.1+rand()*1.3,speed:.7+rand()*.8,phase:rand()*6.283});
+      x+=w+3+rand()*5;
+    }
+    front=[];rand=rng(20261219);
+    for(x=-16;x<W+16;){
+      w=9+Math.floor(rand()*5);
+      top=rand()<.18?52+rand()*24:6+rand()*42;
+      front.push({x:x,w:w,top:top,
+        color:pick(rand,["#66c44a","#46b03f","#2f8f2e","#4cb944","#57b93e","#3da33a","#35963a"]),
+        tip:pick(rand,["#8ee66a","#7ed957","#9be15d","#6fd35a"]),
+        bandY:(rand()<.35&&GROUND-top>42)?top+22+rand()*28:0,
+        band:pick(rand,["#256b2a","#2b7a30"]),
+        amp:2.1+rand()*2.1,speed:.75+rand()*1.05,phase:rand()*6.283});
+      x+=w+2.5+rand()*5;
+    }
+    [-6,W-6].forEach(function(ex){
+      front.push({x:ex,w:12,top:16+rand()*30,
+        color:pick(rand,["#66c44a","#46b03f","#2f8f2e","#4cb944","#57b93e","#3da33a","#35963a"]),
+        tip:pick(rand,["#8ee66a","#7ed957","#9be15d","#6fd35a"]),
+        bandY:0,band:"#256b2a",
+        amp:2.1+rand()*2.1,speed:.75+rand()*1.05,phase:rand()*6.283});
+    });
+    [-8,W-8].forEach(function(ex){
+      back.push({x:ex,w:12,top:20+rand()*32,color:pick(rand,["#256b2a","#2b7a30"]),
+        tip:null,bandY:0,amp:1.1+rand()*1.3,speed:.7+rand()*.8,phase:rand()*6.283});
+    });
+    speckles=[];rand=rng(777001);
+    for(x=4;x<W;x+=26+rand()*44){
+      speckles.push({x:x,y:pick(rand,[91,97,103]),
+        color:pick(rand,["#256b2a","#1a5222","#17491e"])});
+    }
+    flowers=[];
+    var tile=W<=640?480:960,tx;
+    for(tx=0;tx<W+tile;tx+=tile){
+      var yx=tx+(tile===480?104:178),bx=tx+(tile===480?356:742);
+      if(yx<W+70)flowers.push({kind:"yellow",cx:Math.min(yx,W-52),cy:40,stemW:8,leafY:66,leafW:16,
+        speed:.8,phase:yx*.008});
+      if(bx<W+70)flowers.push({kind:"blue",cx:Math.min(bx,W-44),cy:54,stemW:6,leafY:74,leafW:12,
+        speed:.95,phase:bx*.008+1.3});
+    }
+  }
+  function drawBlade(b,t,wind){
+    var base=GROUND+4,height=base-b.top;
+    var sway=Math.sin(t*b.speed+b.phase+b.x*.008)*b.amp*wind;
+    for(var y=base;y>b.top;y-=8){
+      var segTop=Math.max(b.top,y-8);
+      var frac=(base-segTop)/height;
+      var off=Math.round(sway*frac*frac*2)/2;
+      ctx.fillStyle=segTop<=b.top+.1?(b.tip||b.color)
+        :(b.bandY&&segTop<=b.bandY&&segTop>b.bandY-8?b.band:b.color);
+      ctx.fillRect(b.x+off,segTop,b.w,y-segTop);
+    }
+  }
+  function drawFlower(f,t,wind){
+    var sway=Math.round(Math.sin(t*f.speed+f.phase)*2.6*wind*2)/2;
+    var base=GROUND+4,height=base-f.cy,y,segTop,frac;
+    ctx.fillStyle="#2b7a30";
+    for(y=base;y>f.cy;y-=8){
+      segTop=Math.max(f.cy,y-8);frac=(base-segTop)/height;
+      ctx.fillRect(f.cx-f.stemW/2+Math.round(sway*frac*frac*2)/2,segTop,f.stemW,y-segTop);
+    }
+    ctx.fillStyle="#3da33a";
+    ctx.fillRect(f.cx+f.stemW/2+sway*.35,f.leafY,f.leafW,f.kind==="yellow"?8:6);
+    var hx=f.cx+sway,hy=f.cy;
+    if(f.kind==="yellow"){
+      ctx.fillStyle="#ffc91f";
+      ctx.fillRect(hx-30,hy-13,60,26);
+      ctx.fillRect(hx-13,hy-30,26,60);
+      ctx.fillRect(hx-21,hy-21,42,42);
+      ctx.fillStyle="#e07b1f";
+      ctx.fillRect(hx-6,hy-6,12,12);
+    }else{
+      ctx.fillStyle="#4a90e2";
+      ctx.fillRect(hx-23,hy-10,47,20);
+      ctx.fillRect(hx-10,hy-23,20,47);
+      ctx.fillRect(hx-16,hy-16,33,33);
+      ctx.fillStyle="#1d4f9c";
+      ctx.fillRect(hx-5,hy-5,9,9);
+    }
+  }
+  function draw(t){
+    if(!W)return;
+    ctx.clearRect(0,0,W,H);
+    var wind=.82+.34*Math.sin(t*.45)+.14*Math.sin(t*1.13+1.7),i;
+    for(i=0;i<back.length;i++)drawBlade(back[i],t,wind);
+    for(i=0;i<front.length;i++)drawBlade(front[i],t,wind);
+    for(i=0;i<flowers.length;i++)drawFlower(flowers[i],t,wind);
+    ctx.fillStyle="#1e5c26";
+    ctx.fillRect(0,GROUND,W,H-GROUND);
+    for(i=0;i<speckles.length;i++){
+      ctx.fillStyle=speckles[i].color;
+      ctx.fillRect(speckles[i].x,speckles[i].y,12,5);
+    }
+  }
+  var running=false,raf=null,visible=true;
+  function frame(now){
+    if(!running)return;
+    draw(now/1000);
+    raf=requestAnimationFrame(frame);
+  }
+  function start(){
+    if(reduced||running||!visible||document.hidden)return;
+    running=true;raf=requestAnimationFrame(frame);
+  }
+  function stop(){
+    running=false;
+    if(raf)cancelAnimationFrame(raf);
+    raf=null;
+  }
+  function resize(){
+    var cssW=Math.ceil(cv.clientWidth)||window.innerWidth;
+    if(cssW===W&&back.length)return;
+    W=cssW;
+    var dpr=Math.min(window.devicePixelRatio||1,2);
+    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    build();
+    draw(reduced?0:performance.now()/1000);
+  }
+  var resizeQueued=false;
+  window.addEventListener("resize",function(){
+    if(resizeQueued)return;
+    resizeQueued=true;
+    requestAnimationFrame(function(){resizeQueued=false;resize();});
+  });
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden)stop();else start();
+  });
+  resize();
+  if("IntersectionObserver" in window){
+    new IntersectionObserver(function(entries){
+      visible=entries[0].isIntersecting;
+      if(visible)start();else stop();
+    },{threshold:0}).observe(cv);
+  }else{
+    start();
+  }
+})();
