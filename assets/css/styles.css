@@ -18,7 +18,7 @@ body{margin:0;font-family:"Manrope",system-ui,sans-serif;background:var(--bg);co
 a{color:var(--ink)}
 button{font-family:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:8px}
-.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
 .pix{font-family:"Press Start 2P",monospace}
 .controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 14px;flex-wrap:wrap}
 .toggle{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px}
@@ -56,7 +56,7 @@ button{font-family:inherit;cursor:pointer}
 h1{font-family:"Manrope",system-ui,sans-serif;font-size:clamp(34px,6vw,48px);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
 .loc{color:var(--muted);font-weight:600;margin:8px 0 0;display:flex;align-items:center;gap:6px}
 .loc svg{width:16px;height:16px;color:var(--muted);flex:none}
-.tagline{font-size:clamp(16px,2.4vw,18px);color:var(--ink);margin:10px 0 0;max-width:620px}
+.tagline{font-size:clamp(10.5px,3.35vw,16px);color:var(--ink);margin:10px 0 0;max-width:620px;white-space:nowrap;letter-spacing:-.015em}
 .socials{display:flex;gap:10px;padding-bottom:8px}
 .socials a{width:46px;height:46px;border-radius:999px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink)}
 .socials a:hover{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -66,10 +66,11 @@ h1{font-family:"Manrope",system-ui,sans-serif;font-size:clamp(34px,6vw,48px);fon
 .cd-btn:hover svg{animation-duration:1.6s}
 .cd-btn:active svg{transform:scale(.96)}
 @keyframes cdTilt{from{transform:rotate(-8deg) translateY(2px)}to{transform:rotate(8deg) translateY(-4px)}}
-.song-player{margin:20px 8px 0;animation:songIn .28s ease-out}
+.song-player{position:relative;z-index:3;margin:20px 8px 0;animation:songIn .28s ease-out}
 .song-player[hidden]{display:none}
 @keyframes songIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-.song-player iframe{display:block;width:100%;height:152px;border:0;border-radius:12px}
+.song-embed{height:152px;border-radius:12px;overflow:hidden;background:#282828}
+.song-player iframe{display:block;position:relative;z-index:1;width:100%;height:152px;border:0;border-radius:12px;pointer-events:auto}
 @media(max-width:760px){
   .cd-btn{position:absolute;right:6px;top:-14px;padding:2px}
   .cd-btn svg{width:76px}
@@ -149,27 +150,42 @@ section{margin-top:44px}
 .chest .name{font-family:"Manrope",system-ui,sans-serif;font-weight:800;font-size:17px;display:block;margin-top:10px;line-height:1.25}
 .chest .kind{color:var(--muted);font-weight:700;font-size:13px;display:block;margin-top:3px}
 .chest .open-hint{color:var(--ink);font-weight:700;font-size:13px;display:block;margin-top:9px}
-.motto{margin-top:48px;border-radius:18px;padding:44px 24px 56px;text-align:center;color:#173d1a;border:1px solid rgba(70,110,40,.35);background-color:#e2efb4;background-image:linear-gradient(180deg,rgba(255,255,240,.22),rgba(255,255,240,0) 55%,rgba(245,255,220,.14)),url("../images/motto-meadow.jpg");background-size:cover;background-position:center 62%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
-[data-theme="dark"] .motto{color:#f4fbef;border-color:#262626;background-color:#12260f;background-image:linear-gradient(180deg,rgba(4,26,10,.62),rgba(4,26,10,.74)),url("../images/motto-meadow.jpg");box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
-.motto .pix{font-size:clamp(12px,2.6vw,18px);line-height:2;margin:0;text-shadow:0 1px 0 rgba(255,255,255,.55),0 2px 14px rgba(255,255,240,.85)}
-.motto p{margin:12px auto 0;max-width:560px;font-weight:600;text-shadow:0 1px 0 rgba(255,255,255,.5),0 1px 12px rgba(255,255,240,.9)}
-[data-theme="dark"] .motto .pix,[data-theme="dark"] .motto p{text-shadow:0 2px 10px rgba(0,0,0,.6),0 1px 3px rgba(0,0,0,.65)}
+.motto{margin-top:48px;border-radius:18px;padding:44px 24px 56px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#173d1a;border:1px solid rgba(70,110,40,.35);background-color:#e2efb4;background-image:linear-gradient(180deg,rgba(255,255,240,.22),rgba(255,255,240,0) 55%,rgba(245,255,220,.14)),url(../images/motto-meadow.jpg);background-size:cover;background-position:center 62%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.motto .pix{font-size:clamp(12px,2.6vw,18px);line-height:2;margin:0 auto;width:100%;text-align:center;text-shadow:0 1px 0 rgba(255,255,255,.55),0 2px 14px rgba(255,255,240,.85)}
+.motto p{margin:12px auto 0;max-width:560px;width:100%;text-align:center;font-weight:600;text-shadow:0 1px 0 rgba(255,255,255,.5),0 1px 12px rgba(255,255,240,.9)}
 @media(max-width:640px){.motto{padding:36px 18px 48px;background-position:center 58%}}
 .footer{margin-top:22px;text-align:center;padding:34px 24px}
 .footer h2{font-family:"Manrope",system-ui,sans-serif;font-size:clamp(26px,4.4vw,34px);margin:0 0 8px}
 .footer .email{font-size:clamp(16px,3vw,20px);font-weight:800;word-break:break-all}
 .copyright{color:var(--muted);font-weight:600;font-size:14px;margin:20px 0 0}
 .grass{display:block;width:100%;max-width:none;height:110px;margin-top:38px}
-html,body{overflow-x:clip}
+body{overflow-x:clip}
 .bee{position:fixed;right:14px;top:120px;width:42px;height:42px;z-index:40;pointer-events:none;transition:top .25s ease-out;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
 .bee .wing{transform-origin:50% 90%;animation:flap .18s infinite alternate ease-in-out}
 @keyframes flap{from{transform:scaleY(.55)}to{transform:scaleY(1.15)}}
 @media(max-width:640px){.bee{width:34px;height:34px;right:8px}}
 @media(prefers-reduced-motion:reduce){.bee{display:none}html{scroll-behavior:auto}}
-#agentView{display:none;padding-bottom:60px}
+#agentView{display:none}
 body.agent #agentView{display:block}
-body.agent #humanView,body.agent .bee,body.agent .grass{display:none}
+body.agent #humanView,body.agent .bee{display:none}
+body.agent .grass{margin-top:-28px;position:relative;z-index:2}
+.agent-outer{background:var(--bg);border:1px solid var(--line);border-radius:28px;padding:clamp(14px,3vw,22px)}
 .agent-card{background:#000000;color:#f5f5f5;border-radius:18px;padding:22px;border:1px solid #262626}
+.llms-line{margin:18px 6px 4px;color:var(--muted);font-size:17px;font-weight:500}
+.llms-line a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.llms-line a:hover{color:var(--ink)}
+.agent-footer{margin-top:clamp(40px,8vw,72px);background:var(--bg);border:1px solid var(--line);border-radius:28px;padding:42px 24px 56px;text-align:center}
+.agent-email-row{margin:0;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.agent-email{font-size:clamp(17px,4.6vw,27px);font-weight:600;letter-spacing:-.01em;text-decoration:underline;text-underline-offset:5px;word-break:break-all}
+.copy-email-btn{flex:none;width:44px;height:44px;border:0;border-radius:999px;background:transparent;color:var(--muted);display:grid;place-items:center;padding:0}
+.copy-email-btn:hover{color:var(--ink);background:var(--chip)}
+.copy-email-btn svg{width:20px;height:20px}
+.copy-email-btn .icon-check{display:none}
+.copy-email-btn.copied{color:var(--ink)}
+.copy-email-btn.copied .icon-copy{display:none}
+.copy-email-btn.copied .icon-check{display:block}
+.agent-copyright{margin:36px 0 0;font-size:clamp(18px,3.6vw,22px);font-weight:500}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .agent-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .agent-bar .pix{font-size:11px;color:#a3a3a3}
 .copy-btn{background:#ffffff;color:#000000;border:0;font-weight:700;padding:11px 18px;border-radius:999px;min-height:44px;font-size:15px}
@@ -183,3 +199,92 @@ body.agent #humanView,body.agent .bee,body.agent .grass{display:none}
 .modal p{color:var(--muted);font-weight:600}
 .modal ul{margin:10px 0;padding-left:20px;font-weight:600;color:var(--muted)}
 .modal-close{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:19px;font-weight:700}
+/* Hanging Minecraft lantern lamp — desktop only, click toggles theme.
+   Fixed to the viewport (top-right, outside the column) so it stays
+   in the same place on screen while the page scrolls. */
+.lantern{display:none}
+@media(min-width:1024px){
+  .lantern{display:block;position:fixed;top:0;right:max(14px,calc(50% - 492px));width:64px;padding:0;border:0;background:transparent;z-index:50;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .lantern svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:50% 0;animation:lanternSway 6s ease-in-out infinite alternate;transition:filter .25s ease;filter:drop-shadow(0 4px 10px rgba(255,150,40,.28))}
+  .lantern .lamp-glow{opacity:.38;transition:opacity .35s ease}
+  .lantern:hover svg{filter:brightness(1.12) drop-shadow(0 0 14px rgba(255,166,60,.6)) drop-shadow(0 6px 12px rgba(255,140,40,.32))}
+  .lantern:hover .lamp-glow{opacity:.72}
+  .lantern:active svg{filter:brightness(1.25) drop-shadow(0 0 16px rgba(255,166,60,.7))}
+  .lantern:focus-visible{outline:2px solid #ffb84d;outline-offset:4px;border-radius:14px}
+  [data-theme="dark"] .lantern svg{filter:drop-shadow(0 0 18px rgba(255,166,60,.58)) drop-shadow(0 8px 16px rgba(255,130,30,.4))}
+  [data-theme="dark"] .lantern .lamp-glow{opacity:.95}
+  [data-theme="dark"] .lantern:hover .lamp-glow{opacity:1}
+}
+@keyframes lanternSway{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
+@media(prefers-reduced-motion:reduce){.lantern svg{animation:none;transition:none}}
+/* Desktop: narrow centered column, reference spacing */
+@media(min-width:761px){
+  .wrap{position:relative;padding:22px 8px 0}
+  .controls{position:absolute;top:36px;left:22px;right:22px;z-index:6;padding:0}
+  body:has(.hero.playing) .controls{opacity:0;pointer-events:none}
+  .toggle{padding:3px;background:var(--card)}
+  .toggle button{font-size:13.5px;padding:6px 15px;min-height:34px}
+  .ctl-btns{gap:8px}
+  .icon-btn{width:38px;height:38px;border-radius:10px}
+  .icon-btn svg{width:18px;height:18px}
+  body.agent #agentView{padding-top:58px}
+  .hero{border-radius:16px}
+  .hero canvas{height:208px}
+  .hero-ui{inset:auto 14px 14px 14px}
+  .scene-dots{padding:4px;margin-left:108px}
+  .scene-dots button{width:28px;height:28px}
+  .play-btn{font-size:14px;padding:9px 16px;min-height:40px}
+  .profile{gap:16px;margin-top:16px;padding:0 4px}
+  .photo{width:96px;height:96px;margin-top:-50px;border-radius:16px;border-width:3px}
+  .profile-text{min-width:0}
+  h1{font-size:27px}
+  .loc{font-size:14px;margin-top:4px}
+  .tagline{font-size:16px;margin-top:14px}
+  .cd-btn svg{width:72px}
+  .socials{flex-basis:calc(100% - 112px);margin-left:112px;gap:8px;padding-bottom:2px}
+  .socials a{width:38px;height:38px}
+  .socials svg{width:19px;height:19px}
+  .song-player{margin:16px 4px 0}
+  section{margin-top:36px}
+  .sec-head{margin-bottom:12px}
+  .sec-head h2{font-size:21px}
+  .card{border-radius:16px;padding:20px}
+  .card h3{font-size:18px}
+  .tech-space{border-radius:20px;padding:28px}
+  .tech-group h3{font-size:24px}
+  .tech-sub{font-size:13px}
+  .tech-chips{gap:9px;margin-top:18px}
+  .tech-chip{padding:8px 16px;font-size:15px}
+  .tech-divider{margin:28px 0}
+  .heat-card{border-radius:18px;padding:20px}
+  .heat-count{font-size:19px}
+  .heat-year{font-size:14.5px}
+  .heat-sub{font-size:12.5px}
+  .gh-link{font-size:14.5px;min-height:36px}
+  .gh-link svg{width:19px;height:19px}
+  .months{margin:14px 0 6px;font-size:11px}
+  .heat-legend{font-size:12px}
+  .feat-body{padding:20px}
+  .feat-body h3{font-size:22px!important}
+  .feat-visual{padding:20px;min-height:190px}
+  .feat-visual .r2{font-size:44px}
+  .bars{height:56px}
+  .btn{padding:10px 17px;min-height:42px;font-size:14px}
+  .all-btn{margin-top:18px}
+  .chest-grid{gap:12px}
+  .chest{padding:18px 10px 15px;border-radius:16px}
+  .chest svg{width:72px;height:60px}
+  .motto{margin-top:40px;border-radius:16px;padding:40px 24px 48px}
+  .footer{max-width:400px;margin:0 auto;padding:26px 22px;border-radius:18px}
+  .footer h2{font-size:24px}
+  .footer .email{font-size:16px}
+  .agent-outer{border-radius:20px;padding:16px}
+  .agent-card{border-radius:14px;padding:18px}
+  .agent-card pre{font-size:13.5px}
+  .agent-footer{max-width:340px;margin:52px auto 0;border-radius:18px;padding:24px 18px 28px}
+  .agent-email{font-size:15px;text-underline-offset:3px}
+  .copy-email-btn{width:34px;height:34px}
+  .copy-email-btn svg{width:16px;height:16px}
+  .agent-copyright{margin-top:16px;font-size:14.5px}
+  .grass{height:96px;margin-top:44px}
+}
