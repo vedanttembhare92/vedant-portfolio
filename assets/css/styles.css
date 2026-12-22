@@ -1,3 +1,4 @@
+
 :root{
   color-scheme:light dark;
   --bg:#ffffff; --bg2:#ffffff; --card:#ffffff; --card2:#fafafa;
@@ -48,8 +49,6 @@ button{font-family:inherit;cursor:pointer}
 .game-over .pix{font-size:clamp(15px,3.4vw,22px);color:#fff;margin:0 0 10px}
 .game-over p{margin:0 0 16px;font-weight:700}
 .game-over .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.hint{position:absolute;bottom:12px;right:14px;background:rgba(0,0,0,.65);color:#fff;font-size:13px;font-weight:600;padding:6px 14px;border-radius:999px;display:none;white-space:nowrap}
-.hero.playing .hint{display:block}
 .profile{display:flex;gap:22px;align-items:flex-start;margin-top:20px;padding:0 8px;position:relative;z-index:2;flex-wrap:wrap}
 .photo{width:150px;height:150px;margin-top:-88px;object-fit:cover;object-position:50% 30%;border-radius:24px;border:4px solid var(--bg);background:var(--card)}
 .profile-text{flex:1;min-width:min(320px,100%);padding-bottom:4px}
@@ -142,18 +141,25 @@ section{margin-top:44px}
 .all-btn{margin:22px auto 0;display:flex}
 #allProjects{display:none}
 #allProjects.open{display:block}
-.chest-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.chest-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;align-items:stretch;gap:16px}
 @media(max-width:760px){.chest-grid{grid-template-columns:repeat(2,1fr)}}
-.chest{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 14px 18px;text-align:center;color:var(--ink);transition:transform .15s,border-color .15s;min-height:44px}
+/* All four chest cards share one format: equal-height rows, chest pinned
+   to the top (buttons otherwise centre shorter content vertically, which
+   pushed some chests down), fixed title/subtitle blocks, and
+   "Open chest" pinned to the same bottom line on every card. */
+.chest{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;width:100%;height:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 14px 18px;text-align:center;color:var(--ink);transition:transform .15s,border-color .15s;min-height:44px}
 .chest:hover{transform:translateY(-3px);border-color:var(--ink)}
-.chest svg{width:86px;height:72px}
-.chest .name{font-family:"Manrope",system-ui,sans-serif;font-weight:800;font-size:17px;display:block;margin-top:10px;line-height:1.25}
-.chest .kind{color:var(--muted);font-weight:700;font-size:13px;display:block;margin-top:3px}
-.chest .open-hint{color:var(--ink);font-weight:700;font-size:13px;display:block;margin-top:9px}
-.motto{margin-top:48px;border-radius:18px;padding:44px 24px 56px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#173d1a;border:1px solid rgba(70,110,40,.35);background-color:#e2efb4;background-image:linear-gradient(180deg,rgba(255,255,240,.22),rgba(255,255,240,0) 55%,rgba(245,255,220,.14)),url(../images/motto-meadow.jpg);background-size:cover;background-position:center 62%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
-.motto .pix{font-size:clamp(12px,2.6vw,18px);line-height:2;margin:0 auto;width:100%;text-align:center;text-shadow:0 1px 0 rgba(255,255,255,.55),0 2px 14px rgba(255,255,240,.85)}
-.motto p{margin:12px auto 0;max-width:560px;width:100%;text-align:center;font-weight:600;text-shadow:0 1px 0 rgba(255,255,255,.5),0 1px 12px rgba(255,255,240,.9)}
-@media(max-width:640px){.motto{padding:36px 18px 48px;background-position:center 58%}}
+.chest svg{flex:none;display:block;width:86px;height:72px}
+.chest .name{font-family:"Manrope",system-ui,sans-serif;font-weight:800;font-size:17px;display:block;width:100%;margin-top:10px;line-height:1.25;min-height:calc(1.25em*3)}
+.chest .kind{color:var(--muted);font-weight:700;font-size:13px;display:block;width:100%;margin-top:3px;line-height:1.35;min-height:calc(1.35em*2)}
+.chest .open-hint{color:var(--ink);font-weight:700;font-size:13px;display:block;line-height:1.35;margin-top:auto;padding-top:9px}
+@media(max-width:400px){
+  /* Very narrow phones wrap titles/subtitles one line further. */
+  .chest .name{min-height:calc(1.25em*4)}
+  .chest .kind{min-height:calc(1.35em*3)}
+}
+.motto{margin:48px 0 0;border-radius:18px;overflow:hidden;border:1px solid rgba(70,110,40,.35);background-color:#7a9a4e;aspect-ratio:1179/663}
+.motto img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 .footer{margin-top:22px;text-align:center;padding:34px 24px}
 .footer h2{font-family:"Manrope",system-ui,sans-serif;font-size:clamp(26px,4.4vw,34px);margin:0 0 8px}
 .footer .email{font-size:clamp(16px,3vw,20px);font-weight:800;word-break:break-all}
@@ -274,7 +280,10 @@ body.agent .grass{margin-top:-28px;position:relative;z-index:2}
   .chest-grid{gap:12px}
   .chest{padding:18px 10px 15px;border-radius:16px}
   .chest svg{width:72px;height:60px}
-  .motto{margin-top:40px;border-radius:16px;padding:40px 24px 48px}
+  /* Narrower desktop columns wrap titles/subtitles one line further. */
+  .chest .name{min-height:calc(1.25em*4)}
+  .chest .kind{min-height:calc(1.35em*3)}
+  .motto{margin-top:40px;border-radius:16px}
   .footer{max-width:400px;margin:0 auto;padding:26px 22px;border-radius:18px}
   .footer h2{font-size:24px}
   .footer .email{font-size:16px}
@@ -286,5 +295,5 @@ body.agent .grass{margin-top:-28px;position:relative;z-index:2}
   .copy-email-btn{width:34px;height:34px}
   .copy-email-btn svg{width:16px;height:16px}
   .agent-copyright{margin-top:16px;font-size:14.5px}
-  .grass{height:96px;margin-top:44px}
+  .grass{height:110px;margin-top:44px}
 }
