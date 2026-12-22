@@ -1,9 +1,15 @@
 "use strict";
 var $=function(s){return document.querySelector(s)};
-var themeBtn=$("#themeBtn");
-function setTheme(t){document.documentElement.setAttribute("data-theme",t);themeBtn.setAttribute("aria-label",t==="dark"?"Switch to light mode":"Switch to dark mode");}
+var themeBtn=$("#themeBtn"),lanternBtn=$("#lanternBtn");
+function setTheme(t){
+  document.documentElement.setAttribute("data-theme",t);
+  themeBtn.setAttribute("aria-label",t==="dark"?"Switch to light mode":"Switch to dark mode");
+  if(lanternBtn)lanternBtn.setAttribute("aria-pressed",String(t==="dark"));
+}
+function toggleTheme(){setTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");}
 setTheme(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
-themeBtn.addEventListener("click",function(){setTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");});
+themeBtn.addEventListener("click",toggleTheme);
+if(lanternBtn)lanternBtn.addEventListener("click",toggleTheme);
 var soundOn=true,audioCtx=null;
 $("#soundBtn").addEventListener("click",function(){
   soundOn=!soundOn;this.setAttribute("aria-pressed",String(soundOn));
@@ -21,20 +27,61 @@ function beep(freq,dur){
   }catch(e){}
 }
 function setMode(agent){
+  /* Agent view hides the player; stop the song rather than leave
+     it playing with no pause button on screen. */
+  if(agent&&typeof songOpen!=="undefined"&&songOpen)closeSongPlayer();
   document.body.classList.toggle("agent",agent);
   $("#btnHuman").setAttribute("aria-pressed",String(!agent));
   $("#btnAgent").setAttribute("aria-pressed",String(agent));
   window.scrollTo({top:0,behavior:"smooth"});
 }
-$("#cdBtn").addEventListener("click",function(){
-  var player=$("#songPlayer"),frame=$("#spotifyEmbed"),open=player.hidden;
-  if(open){frame.src=frame.getAttribute("data-src");player.hidden=false;}
-  else{player.hidden=true;frame.removeAttribute("src");}
-  this.setAttribute("aria-expanded",String(open));
-  this.setAttribute("aria-label",open
-    ?"Hide the Spotify player for my favourite song: Too Many Nights by Metro Boomin, Future and Don Toliver"
+/* Favourite-song player: plain Spotify embed, loaded on CD click.
+   Play/pause is Spotify's own native button inside the embed.
+   Stopping must fully unload that embed: merely hiding the player
+   (or leaving a second copy of the iframe behind) keeps the audio
+   playing with nothing on screen to pause, so closing destroys
+   every Spotify iframe in the page, not just the visible one. */
+var songOpen=false;
+function destroySongFrames(){
+  var frames=document.querySelectorAll('iframe[src*="open.spotify.com"]');
+  for(var i=0;i<frames.length;i++){
+    /* Point it at about:blank first so the embed unloads and its
+       audio stops even before the node leaves the DOM. */
+    try{frames[i].src="about:blank";}catch(e){}
+    if(frames[i].parentNode)frames[i].parentNode.removeChild(frames[i]);
+  }
+  $("#songEmbed").innerHTML="";
+}
+function syncCdButton(){
+  var btn=$("#cdBtn");
+  btn.setAttribute("aria-expanded",String(songOpen));
+  btn.setAttribute("aria-label",songOpen
+    ?"Stop the song and hide the Spotify player: Too Many Nights by Metro Boomin, Future and Don Toliver"
     :"Play my favourite song: Too Many Nights by Metro Boomin, Future and Don Toliver");
-  beep(open?740:440,.08);
+  btn.title=songOpen?"Stop the song":"My favourite song";
+}
+function openSongPlayer(){
+  destroySongFrames(); /* never more than one player, ever */
+  songOpen=true;
+  var frame=document.createElement("iframe");
+  frame.title="Spotify player: Too Many Nights by Metro Boomin, Future and Don Toliver";
+  frame.setAttribute("allow","autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture");
+  frame.setAttribute("allowfullscreen","");
+  frame.src="https://open.spotify.com/embed/track/2Hh3ETdQKrmSI3QS0hme7g?utm_source=generator";
+  $("#songPlayer").hidden=false;
+  $("#songEmbed").appendChild(frame);
+  syncCdButton();
+}
+function closeSongPlayer(){
+  songOpen=false;
+  destroySongFrames();
+  $("#songPlayer").hidden=true;
+  if(document.activeElement&&document.activeElement.tagName==="IFRAME")document.activeElement.blur();
+  syncCdButton();
+}
+$("#cdBtn").addEventListener("click",function(){
+  if(songOpen)closeSongPlayer();else openSongPlayer();
+  beep(songOpen?740:440,.08);
 });
 $("#btnHuman").addEventListener("click",function(){setMode(false);});
 $("#btnAgent").addEventListener("click",function(){setMode(true);});
@@ -47,6 +94,20 @@ $("#copyBtn").addEventListener("click",function(){
     document.body.removeChild(ta);
   }
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fallback);}
+  else fallback();
+});
+$("#copyEmailBtn").addEventListener("click",function(){
+  var btn=this,email="vedanttembhare72@gmail.com",status=$("#copyEmailStatus");
+  function done(){
+    btn.classList.add("copied");btn.setAttribute("aria-label","Email copied");status.textContent="Email copied";
+    setTimeout(function(){btn.classList.remove("copied");btn.setAttribute("aria-label","Copy email address");status.textContent="";},2000);
+  }
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=email;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");done();}catch(e){status.textContent="Copy failed";}
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(email).then(done,fallback);}
   else fallback();
 });
 (function(){
@@ -69,11 +130,11 @@ var PROJECTS={
     feats:["Responsive layout for phone and desktop","Built with plain HTML, CSS and JavaScript","Cafe menu and browsing experience"],
     tech:["HTML","CSS","JavaScript"],
     links:[["View repo ↗","https://github.com/vedanttembhare92/cafe-management-website"]]},
-  ibob:{name:"Ibob Project 1",kind:"Jupyter Notebook",color:"#6b4a8a",gem:"#57b8d6",
-    desc:"A Jupyter Notebook project from my GitHub — hands-on notebook work as I build my data science skills.",
-    feats:["Notebook-based exploration and analysis","Part of my public GitHub learning journey"],
-    tech:["Jupyter Notebook","Python"],
-    links:[["View repo ↗","https://github.com/vedanttembhare92/Ibob-project-1"]]},
+  portfolio:{name:"Vedant Portfolio (this website)",kind:"Web · HTML / CSS / JavaScript",color:"#6b4a8a",gem:"#57b8d6",
+    desc:"Personal portfolio website with a Minecraft-inspired hero, Fruit Run mini-game, Human/Agent toggle and light/dark themes, built with HTML, CSS and JavaScript.",
+    feats:["Minecraft-inspired animated hero","Fruit Run mini-game","Human/Agent toggle","Light and dark themes"],
+    tech:["HTML","CSS","JavaScript"],
+    links:[["View repo ↗","https://github.com/vedanttembhare92/vedant-portfolio"]]},
   project:{name:"Project",kind:"GitHub repository",color:"#3f6b4f",gem:"#e05260",
     desc:"A public project repository on my GitHub profile.",
     feats:["Open the repository to see the code and README"],
