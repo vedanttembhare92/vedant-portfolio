@@ -26,7 +26,7 @@ Walmart Sales Prediction — a machine learning project involving data preproces
 
 ## Links
 
-- Website: https://vedanttembhare92.github.io/vedant-portfolio/
+- Website: https://vedanttembhare.is-a.dev
 - GitHub: https://github.com/vedanttembhare92
 - LinkedIn: https://www.linkedin.com/in/vedant-tembhare-aa834a2a1
 - Instagram: https://www.instagram.com/vedanttembhare_/

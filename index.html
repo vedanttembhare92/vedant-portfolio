@@ -30,12 +30,12 @@
 
   <div id="humanView">
     <div class="hero" id="hero">
-      <canvas id="scene" width="960" height="360" aria-label="Animated pixel-art meadow banner. Press Play Fruit Run to play a mini game."></canvas>
+      <canvas id="scene" width="960" height="360" aria-label="Animated Minecraft-style banner with a blocky character. Press Play Fruit Run to play a mini game."></canvas>
       <div class="hero-ui">
         <div class="scene-dots" role="group" aria-label="Banner scene">
-          <button data-scene="0" class="on" aria-label="Day meadow scene"></button>
-          <button data-scene="1" aria-label="Sunset scene"></button>
-          <button data-scene="2" aria-label="Night scene"></button>
+          <button data-scene="0" class="on" aria-label="Minecraft day forest scene"></button>
+          <button data-scene="1" aria-label="Minecraft sunset village scene"></button>
+          <button data-scene="2" aria-label="Minecraft night scene"></button>
         </div>
         <button class="play-btn" id="playBtn">▶ Play Fruit Run</button>
       </div>
@@ -43,7 +43,6 @@
         <div class="score-box"><span class="pix">FRUIT RUN</span><br>Score <b id="score">0</b> · Best <b id="best">0</b></div>
         <button class="exit-btn" id="exitBtn">✕ Exit game</button>
       </div>
-      <div class="hint">Tap or Space to jump</div>
       <div class="game-over" id="gameOver">
         <div>
           <p class="pix">GAME OVER</p>
@@ -205,10 +204,9 @@
       <div class="chest-grid" id="chestGrid"></div>
     </section>
 
-    <div class="motto">
-      <p class="pix">GROWING ONE LINE<br>OF CODE AT A TIME</p>
-      <p>Small, consistent steps — in data, in code, and in everything I'm learning.</p>
-    </div>
+    <figure class="motto">
+      <img src="assets/images/motto-beautiful.jpg" alt="Green terraced hills with the words: You were made for beautiful things" width="1179" height="663" loading="lazy">
+    </figure>
 
     <section aria-labelledby="contactH">
       <div class="card footer">
@@ -267,7 +265,7 @@ Machine learning project: data preprocessing and exploratory analysis, historica
 - Project — https://github.com/vedanttembhare92/Project
 
 ## Links
-- Website: https://vedanttembhare92.github.io/vedant-portfolio/
+- Website: https://vedanttembhare.is-a.dev
 - GitHub: https://github.com/vedanttembhare92
 - LinkedIn: https://www.linkedin.com/in/vedant-tembhare-aa834a2a1
 - Instagram: https://www.instagram.com/vedanttembhare_/
@@ -342,13 +340,36 @@ Machine learning project: data preprocessing and exploratory analysis, historica
 </svg>
 </button>
 
-<svg class="bee" id="bee" viewBox="0 0 48 48" aria-hidden="true">
-  <ellipse class="wing" cx="17" cy="13" rx="8" ry="11" fill="rgba(190,230,250,.9)"/>
-  <ellipse class="wing" cx="32" cy="13" rx="8" ry="11" fill="rgba(190,230,250,.75)"/>
-  <rect x="12" y="20" width="24" height="19" rx="8" fill="#f7c948"/>
-  <rect x="19" y="20" width="5" height="19" fill="#33302a"/><rect x="29" y="20" width="5" height="19" fill="#33302a"/>
-  <circle cx="15" cy="28" r="2.4" fill="#33302a"/>
-  <path d="M36 29l7 3-7 3z" fill="#33302a"/>
+<svg class="bee" id="bee" viewBox="0 0 48 48" aria-hidden="true" shape-rendering="crispEdges">
+  <!-- white pixel wings -->
+  <g class="wing">
+    <path d="M26 14h14v4h4v4H30v-4h-4z" fill="rgba(240,248,252,.95)"/>
+    <path d="M30 18h10v3H30z" fill="rgba(205,225,235,.9)"/>
+  </g>
+  <!-- antennae -->
+  <rect x="6" y="6" width="9" height="4" fill="#26262b"/>
+  <rect x="13" y="10" width="4" height="6" fill="#26262b"/>
+  <rect x="16" y="4" width="9" height="4" fill="#26262b"/>
+  <rect x="23" y="8" width="4" height="7" fill="#26262b"/>
+  <!-- blocky yellow body: face (left) + striped side (right) -->
+  <rect x="8" y="15" width="32" height="22" fill="#f5c518"/>
+  <rect x="8" y="15" width="32" height="4" fill="#ffd83d"/>
+  <rect x="8" y="33" width="32" height="4" fill="#e08a1e"/>
+  <rect x="26" y="15" width="14" height="22" fill="#f0b90b"/>
+  <rect x="29" y="15" width="4" height="22" fill="#5b3a1a"/>
+  <rect x="36" y="15" width="4" height="22" fill="#5b3a1a"/>
+  <rect x="29" y="33" width="4" height="4" fill="#3d2712"/>
+  <rect x="36" y="33" width="4" height="4" fill="#3d2712"/>
+  <!-- big blue-black eyes -->
+  <rect x="11" y="21" width="5" height="9" fill="#2b2b3a"/>
+  <rect x="11" y="21" width="3" height="3" fill="#7fe7f2"/>
+  <rect x="19" y="20" width="6" height="10" fill="#2b2b3a"/>
+  <rect x="19" y="20" width="3" height="3" fill="#7fe7f2"/>
+  <!-- little legs -->
+  <rect x="13" y="37" width="4" height="6" fill="#7a4a21"/><rect x="13" y="41" width="4" height="2" fill="#2b1c0e"/>
+  <rect x="21" y="37" width="4" height="6" fill="#7a4a21"/><rect x="21" y="41" width="4" height="2" fill="#2b1c0e"/>
+  <rect x="30" y="37" width="4" height="6" fill="#7a4a21"/><rect x="30" y="41" width="4" height="2" fill="#2b1c0e"/>
+  <rect x="37" y="37" width="4" height="6" fill="#7a4a21"/><rect x="37" y="41" width="4" height="2" fill="#2b1c0e"/>
 </svg>
 
 <div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -363,6 +384,6 @@ Machine learning project: data preprocessing and exploratory analysis, historica
   </div>
 </div>
 
-<script src="assets/js/main.js" defer></script>
+<script src="assets/js/main.js"></script>
 </body>
 </html>
