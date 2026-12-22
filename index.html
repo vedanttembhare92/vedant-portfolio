@@ -105,7 +105,7 @@
     </div>
 
     <div class="song-player" id="songPlayer" hidden>
-      <iframe id="spotifyEmbed" title="Spotify player: Too Many Nights by Metro Boomin, Future and Don Toliver" data-src="https://open.spotify.com/embed/track/2Hh3ETdQKrmSI3QS0hme7g?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+      <div class="song-embed" id="songEmbed"></div>
     </div>
 
     <section aria-labelledby="aboutH">
@@ -226,6 +226,7 @@
   </div>
 
   <div id="agentView">
+    <div class="agent-outer">
     <div class="agent-card">
       <div class="agent-bar">
         <span class="pix">AGENT VIEW · MARKDOWN</span>
@@ -262,18 +263,84 @@ Machine learning project: data preprocessing and exploratory analysis, historica
 
 ## Other projects
 - Cafe Management Website — responsive cafe website built with HTML, CSS and JavaScript. https://github.com/vedanttembhare92/cafe-management-website
-- Ibob Project 1 — Jupyter Notebook project. https://github.com/vedanttembhare92/Ibob-project-1
+- Vedant Portfolio (this website) — Personal portfolio website with a Minecraft-inspired hero, Fruit Run mini-game, Human/Agent toggle and light/dark themes, built with HTML, CSS and JavaScript. https://github.com/vedanttembhare92/vedant-portfolio
 - Project — https://github.com/vedanttembhare92/Project
 
 ## Links
-- Instagram: https://www.instagram.com/vedanttembhare_/
+- Website: https://vedanttembhare92.github.io/vedant-portfolio/
+- GitHub: https://github.com/vedanttembhare92
 - LinkedIn: https://www.linkedin.com/in/vedant-tembhare-aa834a2a1
-- GitHub: https://github.com/vedanttembhare92 (10 contributions in the last year, as of 19 Dec 2026)</pre>
+- Instagram: https://www.instagram.com/vedanttembhare_/
+- Email: vedanttembhare72@gmail.com</pre>
+    </div>
+    <p class="llms-line">Also available as <a href="llms.txt">/llms.txt</a>.</p>
+    </div>
+    <div class="agent-footer">
+      <p class="agent-email-row">
+        <a class="agent-email" href="mailto:vedanttembhare72@gmail.com">vedanttembhare72@gmail.com</a>
+        <button class="copy-email-btn" id="copyEmailBtn" type="button" aria-label="Copy email address" title="Copy email">
+          <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        </button>
+      </p>
+      <p class="agent-copyright">© 2026 Vedant Tembhare</p>
+      <span class="sr-only" id="copyEmailStatus" aria-live="polite"></span>
     </div>
   </div>
 </div>
 
 <canvas class="grass" id="grass" height="110" aria-hidden="true"></canvas>
+
+<button class="lantern" id="lanternBtn" type="button" aria-label="Toggle dark/light theme" aria-pressed="false" title="Click the lamp: dark / light theme">
+<svg viewBox="0 0 64 196" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffc266" stop-opacity=".85"/>
+      <stop offset="45%" stop-color="#ff9a3c" stop-opacity=".4"/>
+      <stop offset="100%" stop-color="#ff8a2a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse class="lamp-glow" cx="32" cy="150" rx="34" ry="42" fill="url(#lanternGlow)"/>
+  <!-- thin pixel chain, running up off the top edge -->
+  <g fill="none" stroke="#55555f" stroke-width="2.6">
+    <rect x="28" y="-8" width="8" height="13"/>
+    <rect x="29.5" y="7" width="5" height="11"/>
+    <rect x="28" y="20" width="8" height="13"/>
+    <rect x="29.5" y="35" width="5" height="11"/>
+    <rect x="28" y="48" width="8" height="13"/>
+    <rect x="29.5" y="63" width="5" height="11"/>
+    <rect x="28" y="76" width="8" height="13"/>
+    <rect x="29.5" y="91" width="5" height="11"/>
+  </g>
+  <!-- connector + stepped cap -->
+  <rect x="28" y="102" width="8" height="7" fill="#23232a"/>
+  <polygon points="18,109 46,109 52,117 12,117" fill="#2e2e38"/>
+  <polygon points="18,109 46,109 49,113 15,113" fill="#3d3d4a"/>
+  <rect x="6" y="117" width="52" height="7" fill="#1b1b21"/>
+  <rect x="6" y="117" width="52" height="2" fill="#34343f"/>
+  <!-- cube body: side face -->
+  <polygon points="8,124 17,129 17,168 8,173" fill="#241a12"/>
+  <polygon points="11,131 15,133 15,164 11,166" fill="#f58a24"/>
+  <polygon points="11,140 15,142 15,152 11,150" fill="#ffe9a3"/>
+  <polygon points="11,154 15,156 15,164 11,166" fill="#ff9d2e"/>
+  <!-- cube body: front frame -->
+  <rect x="17" y="129" width="39" height="44" fill="#1d140d"/>
+  <rect x="17" y="129" width="3" height="44" fill="#3a2817"/>
+  <rect x="17" y="129" width="39" height="3" fill="#332416"/>
+  <!-- glowing pixel panel -->
+  <g>
+    <rect x="22" y="134" width="8" height="8" fill="#ff9d2e"/><rect x="30" y="134" width="8" height="8" fill="#ffb340"/><rect x="38" y="134" width="8" height="8" fill="#ffcf5e"/><rect x="46" y="134" width="6" height="8" fill="#ff9d2e"/>
+    <rect x="22" y="142" width="8" height="8" fill="#ffb340"/><rect x="30" y="142" width="8" height="8" fill="#fff3b0"/><rect x="38" y="142" width="8" height="8" fill="#ffffff"/><rect x="46" y="142" width="6" height="8" fill="#ffb340"/>
+    <rect x="22" y="150" width="8" height="8" fill="#ffcf5e"/><rect x="30" y="150" width="8" height="8" fill="#ffffff"/><rect x="38" y="150" width="8" height="8" fill="#fff8d6"/><rect x="46" y="150" width="6" height="8" fill="#ffcf5e"/>
+    <rect x="22" y="158" width="8" height="9" fill="#f47b20"/><rect x="30" y="158" width="8" height="9" fill="#ff9d2e"/><rect x="38" y="158" width="8" height="9" fill="#ffb340"/><rect x="46" y="158" width="6" height="9" fill="#e86f18"/>
+  </g>
+  <path d="M30 134v33M38 134v33M46 134v33M22 142h30M22 150h30M22 158h30" stroke="rgba(146,64,0,.38)" stroke-width="1"/>
+  <rect x="22" y="134" width="30" height="33" fill="none" stroke="#0f0b07" stroke-width="2"/>
+  <!-- bottom slab -->
+  <polygon points="6,173 58,173 50,181 14,181" fill="#1b1b21"/>
+  <rect x="27" y="181" width="10" height="6" fill="#23232a"/>
+</svg>
+</button>
 
 <svg class="bee" id="bee" viewBox="0 0 48 48" aria-hidden="true">
   <ellipse class="wing" cx="17" cy="13" rx="8" ry="11" fill="rgba(190,230,250,.9)"/>

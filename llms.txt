@@ -21,13 +21,15 @@ Walmart Sales Prediction — a machine learning project involving data preproces
 ## Other projects
 
 - Cafe Management Website — a responsive cafe website built using HTML, CSS and JavaScript. https://github.com/vedanttembhare92/cafe-management-website
-- Ibob Project 1 — Jupyter Notebook project. https://github.com/vedanttembhare92/Ibob-project-1
+- Vedant Portfolio (this website) — personal portfolio with a Minecraft hero, Fruit Run game, Human/Agent toggle, and light/dark themes, built with HTML, CSS and JavaScript. https://github.com/vedanttembhare92/vedant-portfolio
 - Project — https://github.com/vedanttembhare92/Project
 
 ## Links
 
-- LinkedIn: https://www.linkedin.com/in/vedant-tembhare-aa834a2a1
+- Website: https://vedanttembhare92.github.io/vedant-portfolio/
 - GitHub: https://github.com/vedanttembhare92
+- LinkedIn: https://www.linkedin.com/in/vedant-tembhare-aa834a2a1
 - Instagram: https://www.instagram.com/vedanttembhare_/
+- Email: vedanttembhare72@gmail.com
 
 Favourite song: Too Many Nights — Metro Boomin, Future, Don Toliver. Listen on Spotify: https://open.spotify.com/track/2Hh3ETdQKrmSI3QS0hme7g
