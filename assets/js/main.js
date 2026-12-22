@@ -1,3 +1,4 @@
+
 "use strict";
 var $=function(s){return document.querySelector(s)};
 var themeBtn=$("#themeBtn"),lanternBtn=$("#lanternBtn");
@@ -299,86 +300,360 @@ $("#allBtn").addEventListener("click",function(){
   window.addEventListener("scroll",move,{passive:true});window.addEventListener("resize",move);move();
 })();
 (function(){
-  var cv=$("#scene"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height,U=8;
+  var cv=$("#scene"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
+  /* Three Minecraft themes:
+     0 = lush forest day (blue-mint sky, square sun, dark canopy and
+     vines across the top, sage hills — no mushrooms, no trees on
+     the ground line, no floating lanterns), 1 = sunset/dusk village
+     (orange-purple sky, square sun), 2 = night (square moon, stars). */
   var scenes=[
-    {sky:["#7fd0f2","#a8e2f7","#d8f4e4"],sun:"#ffd93d",hill1:"#7cc95e",hill2:"#4da84e",ground:"#3d9e57",dirt:"#8a5a2b",tree:"#2e7d46",trunk:"#7a4a21",cloud:"#ffffff"},
-    {sky:["#ff9e64","#ffb98a","#ffe3b3"],sun:"#ffdf6b",hill1:"#c97b4a",hill2:"#9e5a34",ground:"#7d8a3d",dirt:"#6e4520",tree:"#5d6b2e",trunk:"#5d3a1a",cloud:"#ffe8d6"},
-    {sky:["#14264a","#1d3a66","#2a4a7a"],sun:"#f4f1de",hill1:"#24402e",hill2:"#1a3324",ground:"#1e4d33",dirt:"#4a3018",tree:"#14301f",trunk:"#3a2612",cloud:"#33507e"}
+    {sky:["#79c7e8","#a8dfc9","#d8f3dc"],sun:"#ffdf6b",cloud:"#ffffff",
+     hill1:"#4c8f49",hill2:"#2f6b35",ground:"#57a83c",grassLight:"#7ed957",
+     dirt:"#8a5a2b",dirtDark:"#6e4520",dirtLight:"#a8743c",
+     tree:"#2e7d32",treeDark:"#1d5524",treeLight:"#4caf50",trunk:"#6b4423",water:"#3d9bc4"},
+    {sky:["#3b2f7a","#b84a7a","#ff9e57"],sun:"#ffd76b",cloud:"#e88bb0",
+     hill1:"#5a3a5e",hill2:"#3d2b45",ground:"#6b7a35",grassLight:"#93a84b",
+     dirt:"#6e4520",dirtDark:"#54331a",dirtLight:"#8a5a2b",
+     tree:"#2e4a2a",treeDark:"#1d331c",treeLight:"#46663a",trunk:"#4a3018",water:"#7a4a7a"},
+    {sky:["#0b1633","#16294f","#24406e"],sun:"#eef2ff",cloud:"#1c2f52",
+     hill1:"#1a2e3a",hill2:"#12241c",ground:"#1e4d33",grassLight:"#2f7a4a",
+     dirt:"#4a3018",dirtDark:"#36220f",dirtLight:"#5d4020",
+     tree:"#14301f",treeDark:"#0c2013",treeLight:"#1e4d33",trunk:"#33200f",water:"#16324f"}
   ];
-  var sceneIdx=0,playing=false,over=false,t=0,lastSceneSwap=Date.now();
+  var sceneIdx=0,prevIdx=0,trans=1,playing=false,over=false,t=0,lastSceneSwap=Date.now(),themeTimer=0;
   var dots=document.querySelectorAll(".scene-dots button");
-  function setScene(i){sceneIdx=i;dots.forEach(function(d,j){d.classList.toggle("on",j===i);});}
+  function setScene(i){
+    if(i===sceneIdx)return;
+    prevIdx=sceneIdx;sceneIdx=i;trans=0;
+    dots.forEach(function(d,j){d.classList.toggle("on",j===i);});
+  }
   dots.forEach(function(d){d.addEventListener("click",function(){setScene(+d.getAttribute("data-scene"));lastSceneSwap=Date.now();});});
-  function px(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x/U)*U,Math.round(y/U)*U,w,h);}
-  function drawWorld(sc,scroll){
-    var i,x,y;
-    for(i=0;i<3;i++){ctx.fillStyle=sc.sky[i];ctx.fillRect(0,i*H/3,W,H/3+1);}
-    px(W-190,44,56,56,sc.sun);px(W-182,36,40,72,sc.sun);px(W-198,52,72,40,sc.sun);
-    if(sceneIdx===2){px(W-178,56,14,14,"#d8d2ba");px(W-156,78,10,10,"#d8d2ba");
-      ctx.fillStyle="#ffffff";for(i=0;i<46;i++){ctx.fillRect((i*197)%W,(i*89)%150+8,4,4);}}
-    ctx.fillStyle=sc.cloud;
-    for(i=0;i<4;i++){x=((i*300+140-(t*14+i*40)%(W+320))%(W+320))-160;y=34+i*30;
-      ctx.fillRect(x,y,88,20);ctx.fillRect(x+18,y-14,52,16);ctx.fillRect(x+8,y+16,66,10);}
-    var bars=[46,78,58,104,84,128,108,146];
-    ctx.fillStyle=sc.hill1;ctx.globalAlpha=.55;
-    for(i=0;i<bars.length;i++){var bx=i*(W/bars.length)-((scroll*.25)%(W/bars.length));
-      ctx.fillRect(bx,H-64-bars[i],W/bars.length-14,bars[i]);}ctx.globalAlpha=1;
+  function R(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h);}
+  function hash(n){var x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x);}
+  function wrapX(i,spacing,scroll,factor,margin){
+    var span=W+margin*2;
+    return ((i*spacing-scroll*factor)%span+span)%span-margin;
+  }
+  function drawWorld(sc,scroll,idx){
+    var i,x,y,k;
+    /* sky bands with pixel dither between them */
+    for(i=0;i<3;i++){ctx.fillStyle=sc.sky[i];ctx.fillRect(0,Math.floor(i*H/3),W,Math.ceil(H/3)+1);}
+    for(i=0;i<60;i++){x=(i*53)%W;y=(i%2?H/3:2*H/3)-6+((i*7)%3)*6;R(x,y,10,6,sc.sky[i%2?0:1]);}
+    /* stars + square moon at night; square sun by day / sunset */
+    if(idx===2){
+      ctx.fillStyle="#ffffff";
+      for(i=0;i<70;i++){var sx=(i*197)%W,sy=(i*89)%170+6;ctx.globalAlpha=.35+hash(i)*.65;ctx.fillRect(sx,sy,hash(i+9)>.8?4:2,hash(i+9)>.8?4:2);}
+      ctx.globalAlpha=1;
+      R(128,34,72,72,"rgba(220,232,255,.18)");R(140,46,48,48,sc.sun);
+      R(150,56,12,12,"#c9d2e8");R(168,74,9,9,"#c9d2e8");R(146,80,7,7,"#d5ddef");
+    }else if(idx===1){
+      R(W*.56-52,H-252,128,128,"rgba(255,180,80,.28)");
+      R(W*.56-32,H-232,64,64,sc.sun);R(W*.56-32,H-232,64,10,"#ffe89a");
+    }else{
+      R(W-228,26,92,92,"rgba(255,230,130,.30)");
+      R(W-210,44,56,56,sc.sun);R(W-210,44,56,10,"#ffec9a");
+    }
+    /* blocky flat-bottomed clouds */
+    for(i=0;i<5;i++){
+      x=wrapX(i,290,t*16,1,190);y=30+(i%3)*36;
+      ctx.globalAlpha=idx===2?.85:.92;
+      R(x,y,120,20,sc.cloud);R(x+22,y-16,64,16,sc.cloud);R(x+10,y+20,84,10,sc.cloud);
+      if(idx!==2)R(x+22,y-16,64,6,"rgba(255,255,255,.55)");
+      ctx.globalAlpha=1;
+    }
+    /* stepped blocky far hills */
+    var bars=[52,92,64,122,88,142,104,128,76,112];
+    ctx.globalAlpha=.6;
+    for(i=0;i<bars.length;i++){
+      x=wrapX(i,W/6,scroll,.22,180);
+      R(x,H-64-bars[i],W/6-16,bars[i],sc.hill1);
+      R(x,H-64-bars[i],W/6-16,10,sc.hill1);
+    }
+    ctx.globalAlpha=1;
+    /* mid hill silhouette */
     ctx.fillStyle=sc.hill2;ctx.beginPath();ctx.moveTo(0,H-64);
-    for(x=0;x<=W;x+=16){y=H-118+Math.sin((x+scroll*.5)/150)*26;ctx.lineTo(x,y);}
+    for(x=0;x<=W;x+=16){y=H-116+Math.sin((x+scroll*.45)/150)*24;ctx.lineTo(x,y);}
     ctx.lineTo(W,H-64);ctx.closePath();ctx.fill();
-    for(i=0;i<6;i++){x=((i*190+70-(scroll*.7)%(W+200))%(W+200))-100;var gy=H-96+Math.sin((x+scroll*.5)/150)*10;
-      px(x+14,gy+34,12,30,sc.trunk);px(x,gy,40,24,sc.tree);px(x+6,gy-18,28,20,sc.tree);px(x+12,gy-32,16,16,sc.tree);}
-    ctx.fillStyle=sc.ground;ctx.fillRect(0,H-64,W,26);
-    ctx.fillStyle=sc.dirt;ctx.fillRect(0,H-38,W,38);
-    ctx.fillStyle="rgba(0,0,0,.18)";
-    for(i=0;i<26;i++){x=((i*83-(scroll)%(W+60))%(W+60))-30;ctx.fillRect(x,H-28+(i%3)*9,22,6);}
+    /* lake strip at sunset / night with light reflections */
+    if(idx!==0){
+      R(0,H-92,W,28,sc.water);
+      for(i=0;i<26;i++){
+        x=wrapX(i,74,scroll,.5,60);y=H-88+(i%3)*8;
+        R(x,y,26,3,idx===2?"rgba(190,215,255,.5)":"rgba(255,190,110,.65)");
+      }
+      var rx2=idx===2?164:W*.56;
+      for(i=0;i<5;i++)R(rx2-16+((i*13)%24),H-90+i*6,34-(i%3)*7,3,idx===2?"rgba(235,242,255,.8)":"rgba(255,215,120,.9)");
+    }
+    /* village silhouette with lit windows at dusk */
+    if(idx===1){
+      for(i=0;i<4;i++){
+        x=wrapX(i,330,scroll,.38,240);
+        var hw=86+(i%2)*26,hh=48+(i%3)*14,by=H-64;
+        R(x,by-hh,hw,hh,"#33203d");
+        R(x-8,by-hh-14,hw+16,14,"#241630");R(x+8,by-hh-26,hw-16,12,"#241630");
+        R(x+hw/2-16,by-hh-36,32,10,"#1a0f24");
+        for(k=0;k<4;k++)if(hash(i*10+k)>.3)R(x+12+(k%2)*(hw-34),by-hh+14+Math.floor(k/2)*22,11,13,"#ffd76b");
+        R(x+hw/2-8,by-26,16,26,"#1a0f24");
+      }
+    }
+    /* lush canopy + vines across the top in the day forest */
+    if(idx===0){
+      for(i=0;i<9;i++){
+        x=wrapX(i,150,scroll,.3,120);
+        var ch=26+hash(i*7)*44;
+        R(x,0,132,ch,"#1d5524");R(x+14,ch,72,16,"#256b2e");R(x+34,ch+16,36,12,"#2e7d32");
+        for(k=0;k<5;k++)R(x+8+hash(i*13+k)*110,6+hash(i*5+k)*(ch-12),10,10,k%2?"#2e7d32":"#4caf50");
+        if(i%2===1){var vx=x+96;R(vx,ch,5,44+hash(i)*36,"#2e7d32");
+          R(vx-5,ch+22,9,9,"#4caf50");R(vx+6,ch+44,9,9,"#388e3c");}
+      }
+    }
+    /* fireflies in the forest / at night */
+    if(idx!==1){
+      for(i=0;i<16;i++){
+        x=(i*173+Math.sin(t*1.3+i*2.1)*26)%W;y=H-120-hash(i*3)*90+Math.cos(t*1.7+i)*10;
+        ctx.globalAlpha=.45+.55*Math.abs(Math.sin(t*2+i*1.7));
+        R(x,y,4,4,"#ffe89a");
+      }
+      ctx.globalAlpha=1;
+    }
+    /* grass-block ground: bright grass top, pixel dirt below */
+    R(0,H-64,W,64,sc.dirt);
+    var cell=32,off=Math.floor(scroll)%cell;
+    for(x=-cell;x<W+cell;x+=cell){
+      var wx=x-off,col=Math.floor((x+scroll)/cell);
+      for(k=0;k<4;k++){
+        var hx2=wx+4+hash(col*7+k)*22,hy2=H-40+hash(col*11+k)*32;
+        R(hx2,hy2,8,6,k%2?sc.dirtDark:sc.dirtLight);
+      }
+      R(wx,H-64,2,64,"rgba(0,0,0,.14)");
+    }
+    R(0,H-64,W,24,sc.ground);
+    R(0,H-64,W,7,sc.grassLight);
+    for(x=-cell;x<W+cell;x+=cell){
+      var gx=x-off,gcol=Math.floor((x+scroll)/cell);
+      for(k=0;k<4;k++)R(gx+3+hash(gcol*5+k)*24,H-56+hash(gcol*9+k)*12,7,6,k%2?sc.grassLight:sc.treeDark);
+      R(gx+6+hash(gcol*3)*18,H-40,8,7,sc.ground); /* grass hanging into dirt */
+    }
+    /* tall grass tufts + pixel flowers on the grass line */
     var fc=["#f59e42","#e05260","#ffffff","#ffd93d"];
-    for(i=0;i<18;i++){x=((i*131+30-(scroll)%(W+60))%(W+60))-30;y=H-58+(i%2)*10;
-      ctx.fillStyle=fc[i%4];ctx.fillRect(x,y,8,8);ctx.fillStyle="#fff7d6";ctx.fillRect(x+2,y+2,4,4);}
+    for(i=0;i<20;i++){
+      x=wrapX(i,97,scroll,1,50);
+      R(x,H-76,5,13,sc.grassLight);R(x+8,H-71,5,8,sc.ground);
+      if(i%3===0){R(x+18,H-80,4,17,sc.treeDark);R(x+13,H-90,14,12,fc[i%4]);R(x+17,H-86,6,5,"#fff7d6");}
+    }
   }
-  function drawRunner(x,y,frame){
-    var leg=frame%2;
-    px(x+8,y-58,26,10,"#46c173");px(x+16,y-70,10,14,"#46c173");
-    px(x+2,y-52,38,34,"#f7c948");
-    px(x+2,y-30,38,6,"#33302a");
-    px(x+28,y-44,7,7,"#33302a");
-    px(x+36,y-38,6,5,"#e05260");
-    px(x+6,y-18+(leg?0:4),11,16,"#33302a");px(x+25,y-18+(leg?4:0),11,16,"#33302a");
+  function drawComposite(scroll){
+    if(trans<1){
+      drawWorld(scenes[prevIdx],scroll,prevIdx);
+      ctx.globalAlpha=trans*trans*(3-2*trans);
+      drawWorld(scenes[sceneIdx],scroll,sceneIdx);
+      ctx.globalAlpha=1;
+      trans=Math.min(1,trans+.016/1.6);
+    }else drawWorld(scenes[sceneIdx],scroll,sceneIdx);
   }
-  function drawRock(x){var gy=H-64;px(x,gy-30,44,30,"#8d99a6");px(x+6,gy-42,30,14,"#a7b4c0");px(x+10,gy-24,10,8,"#6e7b88");}
-  function drawFruit(x,y){px(x+4,y+8,22,22,"#e05260");px(x+8,y+4,14,8,"#e05260");px(x+13,y-6,5,11,"#7a4a21");px(x+18,y-9,13,8,"#46c173");px(x+9,y+13,6,6,"rgba(255,255,255,.65)");}
+  /* Alex-like blocky runner: orange hair, green top, brown pants, iron sword */
+  function limb(sx,sy,len,w,angle,c1,c2,split){
+    ctx.save();ctx.translate(sx,sy);ctx.rotate(angle);
+    R(-w/2,0,w,split,c1);R(-w/2,split,w,len-split,c2);
+    ctx.restore();
+    return [sx+Math.sin(angle)*len,sy+Math.cos(angle)*len];
+  }
+  function drawRunner(x,y,frame,air){
+    var sw=air?0:Math.sin(frame*1.9)*.78;
+    var legF=air?.85:sw,legB=air?-.55:-sw;
+    var armF=air?-2.35:-sw*.9,armB=air?.7:sw*.9;
+    /* ground shadow */
+    var shY=H-62,shW=Math.max(16,42-(shY-y)*.16);
+    ctx.globalAlpha=.28;R(x+21-shW/2,shY,shW,6,"#000000");ctx.globalAlpha=1;
+    /* back limbs (darker) */
+    limb(x+20,y-27,27,10,legB,"#5d3a1e","#2b2118",18);
+    limb(x+20,y-45,24,9,armB,"#3d7a34","#d99a6c",9);
+    /* torso: green top + belt */
+    R(x+11,y-49,21,23,"#57a639");R(x+11,y-49,21,6,"#6fbf4a");
+    R(x+11,y-31,21,5,"#3d7a34");R(x+11,y-27,21,3,"#4a3018");
+    /* head: skin, short orange bob ending at chin, green eye */
+    R(x+9,y-74,25,25,"#e8a87c");
+    R(x+7,y-76,29,11,"#e8761e");R(x+7,y-76,29,4,"#f58a24");
+    R(x+6,y-66,10,14,"#e8761e");R(x+6,y-54,8,5,"#d96a14"); /* bob side, stops at chin */
+    R(x+24,y-66,10,6,"#e8761e"); /* fringe step */
+    R(x+28,y-49,6,8,"#e8761e");R(x+29,y-43,4,3,"#d96a14"); /* small front strand */
+    R(x+27,y-60,7,7,"#ffffff");R(x+30,y-60,4,7,"#2e8b3a");
+    R(x+28,y-51,6,3,"#b85c4a");
+    /* front leg + front arm holding a pixel iron sword */
+    limb(x+22,y-27,27,10,legF,"#7a4a21","#3a2a1a",18);
+    var hand=limb(x+23,y-45,24,9,armF,"#57a639","#f0b285",9);
+    var hx=hand[0],hy=hand[1];
+    R(hx-3,hy-3,7,7,"#3a2a1a"); /* grip */
+    for(var s2=0;s2<4;s2++)R(hx+4+s2*6,hy-8-s2*7,8,8,s2%2?"#c8ccd4":"#e4e8ee");
+    R(hx+28,hy-38,6,6,"#f2f4f8");
+    R(hx-1,hy+2,10,4,"#26262b"); /* guard */
+  }
+  /* original Fruit Run stone obstacle, as it was first */
+  function drawRock(x){
+    var gy=H-64;
+    R(x,gy-30,44,30,"#8d99a6");R(x+6,gy-42,30,14,"#a7b4c0");R(x+10,gy-24,10,8,"#6e7b88");
+  }
+  /* Minecraft zombie: green blocky head, teal shirt, purple pants.
+     It actively WALKS toward Alex (extra leftward speed on top of the
+     world scroll, added in step()), facing her with both arms
+     stretched and grabbing toward her, legs striding in time with
+     its own walk phase. If it touches Alex, the run is over. */
+  function drawZombie(x,walk){
+    var gy=H-64,sw=Math.sin(walk)*.68,bob=Math.abs(Math.cos(walk))*2.5;
+    /* arms grab alternately toward Alex as it walks */
+    var grab=Math.sin(walk)*4,grab2=Math.sin(walk+3.1416)*4;
+    var nearHand=x-12-grab,farHand=x-6-grab2;
+    ctx.globalAlpha=.28;R(x+2,gy+2,38,6,"#000000");ctx.globalAlpha=1;
+    /* walking legs: purple pants, dark shoes, big strides */
+    limb(x+19,gy-22,22,11,-sw,"#2e248f","#26262b",17);
+    limb(x+23,gy-22,22,11,sw,"#3b2fb0","#3a3a40",17);
+    /* torso: teal shirt, leaning in toward Alex */
+    R(x+10,gy-44-bob,22,23,"#0e8f8f");R(x+10,gy-44-bob,22,6,"#12a5a5");
+    R(x+26,gy-44-bob,6,23,"#0a6e7e");
+    R(x+13,gy-32-bob,6,5,"#0a6e7e");R(x+22,gy-26-bob,5,5,"#12a5a5");
+    /* far arm stretched forward (darker, slightly higher), grabbing */
+    R(farHand,gy-46-bob,18-farHand+x,9,"#3d6626");
+    R(farHand,gy-40-bob,18-farHand+x,3,"#2f521d");
+    R(farHand,gy-46-bob,5,9,"#2f521d");
+    /* head: dark green sides, lighter green face, black eyes */
+    R(x+6,gy-72-bob,30,29,"#4a7c2f");
+    R(x+6,gy-72-bob,30,6,"#3d6626");R(x+27,gy-72-bob,9,29,"#3a5f24");
+    R(x+8,gy-64-bob,17,17,"#6aa84f");
+    R(x+11,gy-58-bob,7,5,"#141414");R(x+23,gy-58-bob,6,5,"#141414");
+    R(x+14,gy-49-bob,10,3,"#3d6626");
+    R(x+9,gy-70-bob,5,5,"#5d9440");R(x+29,gy-66-bob,5,5,"#2f521d");
+    R(x+28,gy-54-bob,5,6,"#2f521d");R(x+10,gy-47-bob,5,4,"#5d9440");
+    /* near arm stretched forward toward Alex, grabbing as it walks */
+    R(nearHand,gy-40-bob,18-nearHand+x,10,"#55873a");
+    R(nearHand,gy-40-bob,18-nearHand+x,4,"#6aa84f");
+    R(nearHand,gy-33-bob,18-nearHand+x,3,"#3d6626");
+    R(nearHand,gy-40-bob,5,10,"#4a7c2f");
+  }
+  /* Minecraft ghast obstacle: pale blocky cube, closed eyes, tear streaks,
+     small mouth, dangling tentacles, floating low over the ground */
+  function drawGhast(x,frame,phase){
+    var gy=H-64,bob=Math.sin(frame*.07+phase)*3,top=gy-64+bob;
+    ctx.globalAlpha=.2;R(x+8,gy+2,34,6,"#000000");ctx.globalAlpha=1;
+    /* dangling tentacles, swaying as it floats */
+    for(var k=0;k<5;k++){
+      var tx=x+4+k*10+Math.sin(frame*.09+phase+k*1.3)*2,tl=12+((k*7)%3)*5;
+      R(tx,top+40,6,tl,k%2?"#8a8a91":"#a5a5ab");
+      R(tx,top+40+tl-4,6,4,"#6e6e75");
+    }
+    /* cube body: pale face, grey side, lighter top */
+    R(x,top,48,42,"#e3e3e6");
+    R(x,top,48,7,"#f2f2f4");R(x+36,top,12,42,"#9a9aa1");R(x+36,top,12,7,"#b0b0b6");
+    R(x,top+36,48,6,"#c9c9ce");R(x+36,top+36,12,6,"#82828a");
+    /* pixel speckles */
+    R(x+5,top+10,7,5,"#d0d0d5");R(x+24,top+8,8,5,"#d8d8dd");
+    R(x+40,top+16,6,5,"#82828a");R(x+41,top+27,5,5,"#8a8a91");
+    R(x+4,top+27,6,5,"#d0d0d5");
+    /* closed eyes + tear streaks + small mouth */
+    R(x+6,top+18,11,4,"#3a3a40");R(x+23,top+18,11,4,"#3a3a40");
+    R(x+9,top+22,4,8,"#c4b8ba");R(x+27,top+22,4,8,"#c4b8ba");
+    R(x+14,top+33,12,4,"#4a4a50");
+  }
+  function drawObstacle(o,frame){
+    if(o.kind==="zombie")drawZombie(o.x,o.walk||0);
+    else if(o.kind==="ghast")drawGhast(o.x,frame,o.phase);
+    else drawRock(o.x);
+  }
+  /* Minecraft apple / golden apple / sweet berries */
+  function drawFruit(x,y,kind){
+    if(kind==="berry"){
+      R(x+12,y,5,9,"#2e7d32");R(x+4,y+4,9,7,"#388e3c");
+      R(x+2,y+10,13,13,"#c62828");R(x+16,y+13,13,13,"#d32f2f");R(x+9,y+22,13,12,"#b71c1c");
+      R(x+5,y+13,4,4,"#ff8a80");R(x+19,y+16,4,4,"#ff8a80");
+      return;
+    }
+    var body=kind==="gold"?"#f5c518":"#d32f2f",lite=kind==="gold"?"#ffd83d":"#e05260";
+    R(x+13,y-7,5,10,"#6b4423");R(x+18,y-10,13,8,"#46a639");R(x+18,y-10,13,3,"#6fbf4a");
+    R(x+3,y+3,24,24,body);R(x+3,y+3,24,6,lite);
+    R(x+7,y+9,6,9,"rgba(255,255,255,.65)");
+    R(x+3,y+23,24,4,kind==="gold"?"#d99a06":"#a51f2d");
+  }
   var idleScroll=0;
   function banner(){
     if(playing)return;
-    t+=.016;idleScroll+=.7;
+    t+=.016;idleScroll+=1.1;
     if(Date.now()-lastSceneSwap>6000){setScene((sceneIdx+1)%3);lastSceneSwap=Date.now();}
-    drawWorld(scenes[sceneIdx],idleScroll);
-    drawRunner(120+Math.sin(t*1.4)*8,H-64,Math.floor(t*7));
-    drawFruit(300+Math.sin(t*2)*6,H-150+Math.cos(t*2.4)*8);
-    drawFruit(640,H-170+Math.sin(t*2+2)*9);
+    drawComposite(idleScroll);
+    var bobY=H-64-Math.abs(Math.sin(t*7))*3;
+    drawRunner(120+Math.sin(t*1.4)*8,bobY,Math.floor(t*7),false);
+    drawFruit(310+Math.sin(t*2)*6,H-150+Math.cos(t*2.4)*8,"apple");
+    drawFruit(650,H-170+Math.sin(t*2+2)*9,"gold");
+    drawFruit(800+Math.sin(t*1.6+4)*6,H-130+Math.cos(t*2.1+1)*8,"berry");
     requestAnimationFrame(banner);
   }
   banner();
-  var hero=$("#hero"),score=0,best=0,speed=6,vy=0,groundY=H-64,py=groundY,rocks=[],fruits=[],frame=0,spawnT=0,fruitT=0,scroll=0,raf=null;
-  function reset(){score=0;speed=6;vy=0;py=groundY;rocks=[];fruits=[];spawnT=70;fruitT=60;over=false;
+  /* Subway Surfers-style speed: every run starts at a normal,
+     comfortable pace, then speed rises smoothly the further you
+     run and the more fruit you score, up to a playable cap.
+     reset() drops it back to normal for the next run. */
+  var BASE_SPEED=4.6,MAX_SPEED=9.5;
+  var hero=$("#hero"),score=0,best=0,speed=BASE_SPEED,dist=0,vy=0,groundY=H-64,py=groundY,rocks=[],fruits=[],frame=0,spawnT=0,fruitT=0,scroll=0,raf=null;
+  function reset(){score=0;speed=BASE_SPEED;dist=0;vy=0;py=groundY;rocks=[];fruits=[];spawnT=70;fruitT=60;over=false;themeTimer=0;
     $("#score").textContent="0";$("#gameOver").classList.remove("show");}
   function jump(){if(playing&&!over&&py>=groundY-1){vy=-17.5;beep(520,.09);}}
   function step(){
     if(!playing)return;
-    frame++;scroll+=speed;speed=Math.min(13,speed+.004);t+=.016;
+    frame++;dist+=speed;scroll+=speed;
+    /* gradual ramp: ~normal for the first stretch, noticeably
+       faster after ~30s of running / scoring, capped at MAX_SPEED */
+    speed=Math.min(MAX_SPEED,BASE_SPEED+dist/5200+score*.003);
+    t+=.016;
+    /* cycle the three Minecraft themes during play, ~every 12 seconds */
+    if(++themeTimer>=720){themeTimer=0;setScene((sceneIdx+1)%3);}
     vy+=1.05;py+=vy;if(py>groundY){py=groundY;vy=0;}
-    if(--spawnT<=0){rocks.push({x:W+40});spawnT=Math.max(62,105+Math.random()*80-speed*3);}
-    if(--fruitT<=0){fruits.push({x:W+40,y:groundY-96-Math.random()*70});fruitT=130+Math.random()*140;}
-    var rx=130,rw=42,rh=70;
-    rocks.forEach(function(r){r.x-=speed;});fruits.forEach(function(f){f.x-=speed;});
-    rocks=rocks.filter(function(r){return r.x>-70;});fruits=fruits.filter(function(f){return f.x>-50&&!f.got;});
+    if(--spawnT<=0){
+      /* jump over the original stone, a zombie, or a floating ghast;
+         mobs come out more at night */
+      var mr=Math.random(),kind;
+      if(sceneIdx===2)kind=mr<.2?"rock":(mr<.6?"zombie":"ghast");
+      else kind=mr<.4?"rock":(mr<.7?"zombie":"ghast");
+      /* a zombie spawns a little further out: it walks toward Alex
+         on top of the scroll, so this keeps the gap behind the
+         previous obstacle (and your reaction time) fair */
+      rocks.push({x:W+40+(kind==="zombie"?120:0),kind:kind,
+        phase:Math.random()*6.28,walk:Math.random()*6.28});
+      /* space obstacles by distance, not time, and widen the gap
+         as speed rises so there is always room to land and jump
+         again even at top speed */
+      spawnT=Math.round((560+Math.random()*380+speed*30)/speed);
+    }
+    if(--fruitT<=0){
+      var r=Math.random();
+      fruits.push({x:W+40,y:groundY-96-Math.random()*70,kind:r<.18?"gold":(r<.38?"berry":"apple")});
+      fruitT=130+Math.random()*140;
+    }
+    var rx=130,rw=42,rh=76;
+    rocks.forEach(function(r2){
+      if(r2.kind==="zombie"){
+        /* only the green zombie walks toward Alex: extra leftward
+           pace on top of the world scroll, growing a little with
+           game speed, legs/arms animated from its own walk phase.
+           Stone and ghast keep moving with the scroll only. */
+        var walkSpeed=1.2+speed*.18;
+        r2.x-=speed+walkSpeed;
+        r2.walk=(r2.walk||0)+.24+walkSpeed*.02;
+      }else r2.x-=speed;
+    });fruits.forEach(function(f){f.x-=speed;});
+    rocks=rocks.filter(function(r2){return r2.x>-70;});fruits=fruits.filter(function(f){return f.x>-50&&!f.got;});
     fruits.forEach(function(f){
       if(f.x<rx+rw&&f.x+30>rx&&f.y<py&&f.y+30>py-rh){f.got=true;score+=10;$("#score").textContent=score;beep(880,.1);}});
-    var hit=rocks.some(function(r){return r.x+8<rx+rw-8&&r.x+38>rx+8&&py>groundY-40;});
-    drawWorld(scenes[sceneIdx],scroll);
-    fruits.forEach(function(f){drawFruit(f.x,f.y);});
-    rocks.forEach(function(r){drawRock(r.x);});
-    drawRunner(rx,py,Math.floor(frame/6));
+    var hit=rocks.some(function(r2){
+      /* hitbox per obstacle: ghast floats low, stone as before.
+         The zombie's box covers its grabbing hands and head, so
+         if the zombie touches Alex at all, she is out. */
+      var left=r2.kind==="zombie"?r2.x-12:(r2.kind==="ghast"?r2.x+6:r2.x+8);
+      var right=r2.kind==="zombie"?r2.x+36:(r2.kind==="ghast"?r2.x+40:r2.x+38);
+      var top=r2.kind==="zombie"?groundY-70:(r2.kind==="ghast"?groundY-54:groundY-40);
+      return left<rx+rw-8&&right>rx+8&&py>top;
+    });
+    drawComposite(scroll);
+    fruits.forEach(function(f){drawFruit(f.x,f.y,f.kind);});
+    rocks.forEach(function(r2){drawObstacle(r2,frame);});
+    drawRunner(rx,py,Math.floor(frame/6),py<groundY-2);
     if(hit){over=true;best=Math.max(best,score);$("#best").textContent=best;
       $("#finalScore").textContent="You collected "+(score/10)+" fruit · Score "+score+" · Best "+best;
       $("#gameOver").classList.add("show");beep(180,.3);return;}
