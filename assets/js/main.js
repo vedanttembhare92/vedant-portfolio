@@ -111,13 +111,120 @@ $("#copyEmailBtn").addEventListener("click",function(){
   else fallback();
 });
 (function(){
-  var active={"21,3":[1,"1 contribution on 13 May 2026"],"35,4":[3,"3 contributions on 20 Aug 2026"],"40,3":[3,"3 contributions on 23 Sep 2026"],"48,4":[3,"3 contributions on 19 Nov 2026"]};
-  var heat=$("#heat"),html="";
-  for(var c=0;c<53;c++){html+='<div class="col">';
-    for(var r=0;r<7;r++){var k=c+","+r;
-      html+='<div class="cell'+(active[k]?" l"+active[k][0]:"")+'"'+(active[k]?' title="'+active[k][1]+'"':"")+'></div>';}
-    html+="</div>";}
-  heat.innerHTML=html;
+  /* GitHub contribution chart: live data, refreshed weekly.
+     Fetches @vedanttembhare92's real contributions from the public
+     contributions API, caches them in localStorage for 7 days, and
+     re-renders the green squares from that. If the fetch fails
+     (offline / API down) the static snapshot below stays on screen,
+     so the chart is never blank or broken. */
+  var heat=$("#heat"),countEl=$("#heatCount"),subEl=$("#heatSub"),monthsEl=$("#heatMonths");
+  var MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var CACHE_KEY="gh-contributions-vedanttembhare92-v1";
+  var WEEK_MS=7*24*60*60*1000;
+  var API="https://github-contributions-api.jogruber.de/v4/vedanttembhare92?y=last";
+
+  function renderStatic(){
+    var active={"21,3":[1,"1 contribution on 13 May 2026"],"35,4":[3,"3 contributions on 20 Aug 2026"],"40,3":[3,"3 contributions on 23 Sep 2026"],"48,4":[3,"3 contributions on 19 Nov 2026"]};
+    var html="";
+    for(var c=0;c<53;c++){html+='<div class="col">';
+      for(var r=0;r<7;r++){var k=c+","+r;
+        html+='<div class="cell'+(active[k]?" l"+active[k][0]:"")+'"'+(active[k]?' title="'+active[k][1]+'"':"")+'></div>';}
+      html+="</div>";}
+    heat.innerHTML=html;
+  }
+
+  function fmtDate(iso){
+    var p=iso.split("-");
+    return parseInt(p[2],10)+" "+MONTHS[parseInt(p[1],10)-1]+" "+p[0];
+  }
+
+  function renderLive(data,fetchedAt){
+    var days=data&&data.contributions;
+    if(!days||!days.length)return false;
+    /* Validate + normalise; bail to the static chart on bad data. */
+    var clean=[],total=0,i,d;
+    for(i=0;i<days.length;i++){
+      d=days[i];
+      if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d.date))return false;
+      var count=Math.max(0,parseInt(d.count,10)||0);
+      var level=Math.min(4,Math.max(0,parseInt(d.level,10)||0));
+      clean.push({date:d.date,count:count,level:level});
+      total+=count;
+    }
+    if(data.total&&typeof data.total.lastYear==="number")total=data.total.lastYear;
+
+    /* Columns are weeks (Sun–Sat, like GitHub). Pad the first/last
+       week with invisible cells so every column is 7 tall. */
+    var first=new Date(clean[0].date+"T00:00:00Z");
+    var cells=[],pad;
+    for(pad=0;pad<first.getUTCDay();pad++)cells.push(null);
+    for(i=0;i<clean.length;i++)cells.push(clean[i]);
+    while(cells.length%7)cells.push(null);
+
+    var html="";
+    for(var c=0;c<cells.length;c+=7){
+      html+='<div class="col">';
+      for(var r=0;r<7;r++){
+        d=cells[c+r];
+        if(!d){html+='<div class="cell" style="visibility:hidden"></div>';continue;}
+        var label=(d.count===0?"No contributions":d.count+(d.count===1?" contribution":" contributions"))+" on "+fmtDate(d.date);
+        html+='<div class="cell'+(d.level?" l"+d.level:"")+'" title="'+label+'"></div>';
+      }
+      html+="</div>";
+    }
+    heat.innerHTML=html;
+
+    countEl.textContent=total+(total===1?" contribution":" contributions");
+    var when=new Date(fetchedAt);
+    subEl.textContent="@vedanttembhare92 · updated "+when.getDate()+" "+MONTHS[when.getMonth()]+" "+when.getFullYear()+" · refreshes weekly";
+    heat.setAttribute("aria-label","GitHub contribution heatmap: "+total+" contributions in the last year");
+
+    /* Month labels from the first to the last day shown. */
+    var startM=parseInt(clean[0].date.slice(5,7),10)-1;
+    var startY=parseInt(clean[0].date.slice(0,4),10);
+    var endM=parseInt(clean[clean.length-1].date.slice(5,7),10)-1;
+    var endY=parseInt(clean[clean.length-1].date.slice(0,4),10);
+    var labels="",y=startY,m=startM;
+    while(y<endY||(y===endY&&m<=endM)){
+      labels+="<span>"+MONTHS[m]+"</span>";
+      m++;if(m===12){m=0;y++;}
+    }
+    monthsEl.innerHTML=labels;
+    return true;
+  }
+
+  function readCache(){
+    try{
+      var raw=window.localStorage.getItem(CACHE_KEY);
+      if(!raw)return null;
+      var parsed=JSON.parse(raw);
+      if(!parsed||typeof parsed.fetchedAt!=="number"||!parsed.data)return null;
+      return parsed;
+    }catch(e){return null;}
+  }
+  function writeCache(data){
+    try{window.localStorage.setItem(CACHE_KEY,JSON.stringify({fetchedAt:Date.now(),data:data}));}catch(e){}
+  }
+
+  renderStatic(); /* instant paint + offline fallback */
+
+  var cache=readCache();
+  if(cache&&Date.now()-cache.fetchedAt<WEEK_MS){
+    renderLive(cache.data,cache.fetchedAt); /* fresh enough: this week's chart */
+    return;
+  }
+  if(!window.fetch)return;
+  fetch(API).then(function(res){
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    return res.json();
+  }).then(function(data){
+    if(renderLive(data,Date.now()))writeCache(data);
+    else if(cache)renderLive(cache.data,cache.fetchedAt);
+  }).catch(function(){
+    /* Offline / API down: keep last week's cached chart if we have
+       one, otherwise the static snapshot already on screen. */
+    if(cache)renderLive(cache.data,cache.fetchedAt);
+  });
 })();
 var PROJECTS={
   walmart:{name:"Walmart Sales Prediction",kind:"Machine Learning · Featured",color:"#8a5a2b",gem:"#46c173",
