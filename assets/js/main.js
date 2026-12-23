@@ -57,18 +57,18 @@ function syncCdButton(){
   var btn=$("#cdBtn");
   btn.setAttribute("aria-expanded",String(songOpen));
   btn.setAttribute("aria-label",songOpen
-    ?"Stop the song and hide the Spotify player: Too Many Nights by Metro Boomin, Future and Don Toliver"
-    :"Play my favourite song: Too Many Nights by Metro Boomin, Future and Don Toliver");
+    ?"Stop the song and hide the Spotify player: Bloom by Matilda Mann"
+    :"Play my favourite song: Bloom by Matilda Mann");
   btn.title=songOpen?"Stop the song":"My favourite song";
 }
 function openSongPlayer(){
   destroySongFrames(); /* never more than one player, ever */
   songOpen=true;
   var frame=document.createElement("iframe");
-  frame.title="Spotify player: Too Many Nights by Metro Boomin, Future and Don Toliver";
+  frame.title="Spotify player: Bloom by Matilda Mann";
   frame.setAttribute("allow","autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture");
   frame.setAttribute("allowfullscreen","");
-  frame.src="https://open.spotify.com/embed/track/2Hh3ETdQKrmSI3QS0hme7g?utm_source=generator";
+  frame.src="https://open.spotify.com/embed/track/53Mq10qpih00CLPph20MVp?utm_source=generator";
   $("#songPlayer").hidden=false;
   $("#songEmbed").appendChild(frame);
   syncCdButton();
@@ -301,25 +301,22 @@ $("#allBtn").addEventListener("click",function(){
 })();
 (function(){
   var cv=$("#scene"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
-  /* Three Minecraft themes:
-     0 = lush forest day (blue-mint sky, square sun, dark canopy and
-     vines across the top, sage hills — no mushrooms, no trees on
-     the ground line, no floating lanterns), 1 = sunset/dusk village
-     (orange-purple sky, square sun), 2 = night (square moon, stars). */
-  var scenes=[
-    {sky:["#79c7e8","#a8dfc9","#d8f3dc"],sun:"#ffdf6b",cloud:"#ffffff",
-     hill1:"#4c8f49",hill2:"#2f6b35",ground:"#57a83c",grassLight:"#7ed957",
-     dirt:"#8a5a2b",dirtDark:"#6e4520",dirtLight:"#a8743c",
-     tree:"#2e7d32",treeDark:"#1d5524",treeLight:"#4caf50",trunk:"#6b4423",water:"#3d9bc4"},
-    {sky:["#3b2f7a","#b84a7a","#ff9e57"],sun:"#ffd76b",cloud:"#e88bb0",
-     hill1:"#5a3a5e",hill2:"#3d2b45",ground:"#6b7a35",grassLight:"#93a84b",
-     dirt:"#6e4520",dirtDark:"#54331a",dirtLight:"#8a5a2b",
-     tree:"#2e4a2a",treeDark:"#1d331c",treeLight:"#46663a",trunk:"#4a3018",water:"#7a4a7a"},
-    {sky:["#0b1633","#16294f","#24406e"],sun:"#eef2ff",cloud:"#1c2f52",
-     hill1:"#1a2e3a",hill2:"#12241c",ground:"#1e4d33",grassLight:"#2f7a4a",
-     dirt:"#4a3018",dirtDark:"#36220f",dirtLight:"#5d4020",
-     tree:"#14301f",treeDark:"#0c2013",treeLight:"#1e4d33",trunk:"#33200f",water:"#16324f"}
+  /* Three Minecraft background-image themes (like Ritu's profile):
+     0 = sunflower field day, 1 = purple sunset grass,
+     2 = green grass hills under a blue sky.
+     The images cover the full banner/game area with a slow pan,
+     and the classic grass-and-dirt ground strip stays on top, so
+     the ground line Alex, the zombie and the ghast stand on is
+     exactly where it always was. */
+  var themes=[
+    {src:"assets/images/theme-day.jpg",fallback:"#e8c98a",focal:.42},
+    {src:"assets/images/theme-purple.jpg",fallback:"#b79ce0",focal:.24},
+    {src:"assets/images/theme-grass.jpg",fallback:"#9fc7e8",focal:.30}
   ];
+  themes.forEach(function(th){
+    th.img=new Image();
+    th.img.src=th.src;
+  });
   var sceneIdx=0,prevIdx=0,trans=1,playing=false,over=false,t=0,lastSceneSwap=Date.now(),themeTimer=0;
   var dots=document.querySelectorAll(".scene-dots button");
   function setScene(i){
@@ -330,126 +327,62 @@ $("#allBtn").addEventListener("click",function(){
   dots.forEach(function(d){d.addEventListener("click",function(){setScene(+d.getAttribute("data-scene"));lastSceneSwap=Date.now();});});
   function R(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h);}
   function hash(n){var x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x);}
-  function wrapX(i,spacing,scroll,factor,margin){
-    var span=W+margin*2;
-    return ((i*spacing-scroll*factor)%span+span)%span-margin;
+  function drawBg(idx,scroll){
+    var th=themes[idx],img=th.img;
+    /* fallback colour until the photo arrives (banner/game loops
+       redraw every frame, so it swaps in as soon as it loads) */
+    R(0,0,W,H,th.fallback);
+    if(img.complete&&img.naturalWidth){
+      /* cover the whole area, zoomed a touch so there is room to
+         pan slowly sideways (ping-pong, so it never jumps) */
+      var dw=W*1.12,dh=dw*img.naturalHeight/img.naturalWidth;
+      if(dh<H){dh=H;dw=dh*img.naturalWidth/img.naturalHeight;}
+      var range=Math.max(0,dw-W),off=0;
+      if(range>0){
+        var phase=(scroll*.05)%(range*2);
+        off=phase<range?phase:range*2-phase;
+      }
+      ctx.drawImage(img,-off,-(dh-H)*th.focal,dw,dh);
+    }
   }
-  function drawWorld(sc,scroll,idx){
-    var i,x,y,k;
-    /* sky bands with pixel dither between them */
-    for(i=0;i<3;i++){ctx.fillStyle=sc.sky[i];ctx.fillRect(0,Math.floor(i*H/3),W,Math.ceil(H/3)+1);}
-    for(i=0;i<60;i++){x=(i*53)%W;y=(i%2?H/3:2*H/3)-6+((i*7)%3)*6;R(x,y,10,6,sc.sky[i%2?0:1]);}
-    /* stars + square moon at night; square sun by day / sunset */
-    if(idx===2){
-      ctx.fillStyle="#ffffff";
-      for(i=0;i<70;i++){var sx=(i*197)%W,sy=(i*89)%170+6;ctx.globalAlpha=.35+hash(i)*.65;ctx.fillRect(sx,sy,hash(i+9)>.8?4:2,hash(i+9)>.8?4:2);}
-      ctx.globalAlpha=1;
-      R(128,34,72,72,"rgba(220,232,255,.18)");R(140,46,48,48,sc.sun);
-      R(150,56,12,12,"#c9d2e8");R(168,74,9,9,"#c9d2e8");R(146,80,7,7,"#d5ddef");
-    }else if(idx===1){
-      R(W*.56-52,H-252,128,128,"rgba(255,180,80,.28)");
-      R(W*.56-32,H-232,64,64,sc.sun);R(W*.56-32,H-232,64,10,"#ffe89a");
-    }else{
-      R(W-228,26,92,92,"rgba(255,230,130,.30)");
-      R(W-210,44,56,56,sc.sun);R(W-210,44,56,10,"#ffec9a");
-    }
-    /* blocky flat-bottomed clouds */
-    for(i=0;i<5;i++){
-      x=wrapX(i,290,t*16,1,190);y=30+(i%3)*36;
-      ctx.globalAlpha=idx===2?.85:.92;
-      R(x,y,120,20,sc.cloud);R(x+22,y-16,64,16,sc.cloud);R(x+10,y+20,84,10,sc.cloud);
-      if(idx!==2)R(x+22,y-16,64,6,"rgba(255,255,255,.55)");
-      ctx.globalAlpha=1;
-    }
-    /* stepped blocky far hills */
-    var bars=[52,92,64,122,88,142,104,128,76,112];
-    ctx.globalAlpha=.6;
-    for(i=0;i<bars.length;i++){
-      x=wrapX(i,W/6,scroll,.22,180);
-      R(x,H-64-bars[i],W/6-16,bars[i],sc.hill1);
-      R(x,H-64-bars[i],W/6-16,10,sc.hill1);
-    }
-    ctx.globalAlpha=1;
-    /* mid hill silhouette */
-    ctx.fillStyle=sc.hill2;ctx.beginPath();ctx.moveTo(0,H-64);
-    for(x=0;x<=W;x+=16){y=H-116+Math.sin((x+scroll*.45)/150)*24;ctx.lineTo(x,y);}
-    ctx.lineTo(W,H-64);ctx.closePath();ctx.fill();
-    /* lake strip at sunset / night with light reflections */
-    if(idx!==0){
-      R(0,H-92,W,28,sc.water);
-      for(i=0;i<26;i++){
-        x=wrapX(i,74,scroll,.5,60);y=H-88+(i%3)*8;
-        R(x,y,26,3,idx===2?"rgba(190,215,255,.5)":"rgba(255,190,110,.65)");
-      }
-      var rx2=idx===2?164:W*.56;
-      for(i=0;i<5;i++)R(rx2-16+((i*13)%24),H-90+i*6,34-(i%3)*7,3,idx===2?"rgba(235,242,255,.8)":"rgba(255,215,120,.9)");
-    }
-    /* village silhouette with lit windows at dusk */
-    if(idx===1){
-      for(i=0;i<4;i++){
-        x=wrapX(i,330,scroll,.38,240);
-        var hw=86+(i%2)*26,hh=48+(i%3)*14,by=H-64;
-        R(x,by-hh,hw,hh,"#33203d");
-        R(x-8,by-hh-14,hw+16,14,"#241630");R(x+8,by-hh-26,hw-16,12,"#241630");
-        R(x+hw/2-16,by-hh-36,32,10,"#1a0f24");
-        for(k=0;k<4;k++)if(hash(i*10+k)>.3)R(x+12+(k%2)*(hw-34),by-hh+14+Math.floor(k/2)*22,11,13,"#ffd76b");
-        R(x+hw/2-8,by-26,16,26,"#1a0f24");
-      }
-    }
-    /* lush canopy + vines across the top in the day forest */
-    if(idx===0){
-      for(i=0;i<9;i++){
-        x=wrapX(i,150,scroll,.3,120);
-        var ch=26+hash(i*7)*44;
-        R(x,0,132,ch,"#1d5524");R(x+14,ch,72,16,"#256b2e");R(x+34,ch+16,36,12,"#2e7d32");
-        for(k=0;k<5;k++)R(x+8+hash(i*13+k)*110,6+hash(i*5+k)*(ch-12),10,10,k%2?"#2e7d32":"#4caf50");
-        if(i%2===1){var vx=x+96;R(vx,ch,5,44+hash(i)*36,"#2e7d32");
-          R(vx-5,ch+22,9,9,"#4caf50");R(vx+6,ch+44,9,9,"#388e3c");}
-      }
-    }
-    /* fireflies in the forest / at night */
-    if(idx!==1){
-      for(i=0;i<16;i++){
-        x=(i*173+Math.sin(t*1.3+i*2.1)*26)%W;y=H-120-hash(i*3)*90+Math.cos(t*1.7+i)*10;
-        ctx.globalAlpha=.45+.55*Math.abs(Math.sin(t*2+i*1.7));
-        R(x,y,4,4,"#ffe89a");
-      }
-      ctx.globalAlpha=1;
-    }
-    /* grass-block ground: bright grass top, pixel dirt below */
-    R(0,H-64,W,64,sc.dirt);
-    var cell=32,off=Math.floor(scroll)%cell;
+  function drawGround(scroll){
+    var x,k;
+    /* grass-block ground: bright grass top, pixel dirt below —
+       unchanged, scrolling speckles keep the sense of speed */
+    R(0,H-64,W,64,"#8a5a2b");
+    var cell=32,off2=Math.floor(scroll)%cell;
     for(x=-cell;x<W+cell;x+=cell){
-      var wx=x-off,col=Math.floor((x+scroll)/cell);
+      var wx=x-off2,col=Math.floor((x+scroll)/cell);
       for(k=0;k<4;k++){
         var hx2=wx+4+hash(col*7+k)*22,hy2=H-40+hash(col*11+k)*32;
-        R(hx2,hy2,8,6,k%2?sc.dirtDark:sc.dirtLight);
+        R(hx2,hy2,8,6,k%2?"#6e4520":"#a8743c");
       }
       R(wx,H-64,2,64,"rgba(0,0,0,.14)");
     }
-    R(0,H-64,W,24,sc.ground);
-    R(0,H-64,W,7,sc.grassLight);
+    R(0,H-64,W,24,"#57a83c");
+    R(0,H-64,W,7,"#7ed957");
     for(x=-cell;x<W+cell;x+=cell){
-      var gx=x-off,gcol=Math.floor((x+scroll)/cell);
-      for(k=0;k<4;k++)R(gx+3+hash(gcol*5+k)*24,H-56+hash(gcol*9+k)*12,7,6,k%2?sc.grassLight:sc.treeDark);
-      R(gx+6+hash(gcol*3)*18,H-40,8,7,sc.ground); /* grass hanging into dirt */
-    }
-    /* tall grass tufts + pixel flowers on the grass line */
-    var fc=["#f59e42","#e05260","#ffffff","#ffd93d"];
-    for(i=0;i<20;i++){
-      x=wrapX(i,97,scroll,1,50);
-      R(x,H-76,5,13,sc.grassLight);R(x+8,H-71,5,8,sc.ground);
-      if(i%3===0){R(x+18,H-80,4,17,sc.treeDark);R(x+13,H-90,14,12,fc[i%4]);R(x+17,H-86,6,5,"#fff7d6");}
+      var gx=x-off2,gcol=Math.floor((x+scroll)/cell);
+      for(k=0;k<4;k++)R(gx+3+hash(gcol*5+k)*24,H-56+hash(gcol*9+k)*12,7,6,k%2?"#7ed957":"#1d5524");
+      R(gx+6+hash(gcol*3)*18,H-40,8,7,"#57a83c"); /* grass hanging into dirt */
     }
   }
   function drawComposite(scroll){
     if(trans<1){
-      drawWorld(scenes[prevIdx],scroll,prevIdx);
-      ctx.globalAlpha=trans*trans*(3-2*trans);
-      drawWorld(scenes[sceneIdx],scroll,sceneIdx);
+      var e=trans*trans*(3-2*trans);
+      drawBg(prevIdx,scroll);
+      ctx.globalAlpha=e;
+      drawBg(sceneIdx,scroll);
       ctx.globalAlpha=1;
       trans=Math.min(1,trans+.016/1.6);
-    }else drawWorld(scenes[sceneIdx],scroll,sceneIdx);
+    }else{
+      drawBg(sceneIdx,scroll);
+    }
+    /* in game only: a slight dark wash over the background (not
+       the ground) so Alex, the zombie, the ghast and the fruit
+       stay clearly readable against bright sky / grass */
+    if(playing)R(0,0,W,H-64,"rgba(10,12,20,.22)");
+    drawGround(scroll);
   }
   /* Alex-like blocky runner: orange hair, green top, brown pants, iron sword */
   function limb(sx,sy,len,w,angle,c1,c2,split){
@@ -576,7 +509,7 @@ $("#allBtn").addEventListener("click",function(){
   function banner(){
     if(playing)return;
     t+=.016;idleScroll+=1.1;
-    if(Date.now()-lastSceneSwap>6000){setScene((sceneIdx+1)%3);lastSceneSwap=Date.now();}
+    if(Date.now()-lastSceneSwap>12000){setScene((sceneIdx+1)%3);lastSceneSwap=Date.now();}
     drawComposite(idleScroll);
     var bobY=H-64-Math.abs(Math.sin(t*7))*3;
     drawRunner(120+Math.sin(t*1.4)*8,bobY,Math.floor(t*7),false);
