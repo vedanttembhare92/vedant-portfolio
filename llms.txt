@@ -1,6 +1,6 @@
 # Vedant Tembhare
 
-Location: Nagpur, India
+Location: Ngp, India
 
 Turning coffee into code and data into stories ;)
 
@@ -32,4 +32,4 @@ Walmart Sales Prediction — a machine learning project involving data preproces
 - Instagram: https://www.instagram.com/vedanttembhare_/
 - Email: vedanttembhare72@gmail.com
 
-Favourite song: Too Many Nights — Metro Boomin, Future, Don Toliver. Listen on Spotify: https://open.spotify.com/track/2Hh3ETdQKrmSI3QS0hme7g
+Favourite song: "Bloom" — Matilda Mann — https://open.spotify.com/track/53Mq10qpih00CLPph20MVp
