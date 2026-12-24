@@ -19,24 +19,41 @@ body{margin:0;font-family:"Manrope",system-ui,sans-serif;background:var(--bg);co
 a{color:var(--ink)}
 button{font-family:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:8px}
-.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+.wrap{max-width:720px;margin:0 auto;padding:14px 18px 0;position:relative}
 .pix{font-family:"Press Start 2P",monospace}
-.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 14px;flex-wrap:wrap}
-.toggle{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px}
-.toggle button{border:0;background:transparent;color:var(--muted);font-weight:800;font-size:15px;padding:9px 22px;border-radius:999px;min-height:42px}
-.toggle button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
-.ctl-btns{display:flex;gap:10px}
-.icon-btn{width:46px;height:46px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center}
-.icon-btn svg{width:21px;height:21px}
-.hero{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#9fd3e8}
+/* Controls sit inside the banner, like the reference: Human/Agent
+   black pill top-left, sound + moon black squares top-right. */
+.controls{position:absolute;top:28px;left:32px;right:32px;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0;flex-wrap:nowrap}
+body:has(.hero.playing) .controls{opacity:0;pointer-events:none}
+body.agent #agentView{padding-top:76px}
+.toggle{display:flex;background:#0d0b09;border:0;border-radius:18px;padding:5px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.toggle button{border:0;background:transparent;color:#a8a29e;font-weight:700;font-size:15px;padding:9px 16px;border-radius:14px;min-height:42px}
+.toggle button[aria-pressed="true"]{background:#f5f5f4;color:#111111}
+.ctl-btns{display:flex;gap:8px}
+.icon-btn{width:48px;height:48px;flex:none;border-radius:14px;border:0;background:#0d0b09;color:#ffffff;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.icon-btn svg{width:24px;height:24px}
+#themeBtn .icon-moon{display:block}
+#themeBtn .icon-sun{display:none}
+[data-theme="dark"] #themeBtn .icon-sun{display:block}
+[data-theme="dark"] #themeBtn .icon-moon{display:none}
+.hero{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:#9fd3e8}
 .hero canvas{position:relative;display:block;width:100%;height:clamp(230px,38vw,360px);touch-action:manipulation}
-.hero-ui{position:absolute;inset:14px 14px auto 14px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;pointer-events:none}
+.hero-ui{position:absolute;inset:auto 14px 14px 14px;height:48px;display:flex;justify-content:center;align-items:center;pointer-events:none}
 .hero-ui>*{pointer-events:auto}
-.scene-dots{display:flex;gap:4px;background:rgba(0,0,0,.55);padding:6px;border-radius:999px}
-.scene-dots button{width:34px;height:34px;border-radius:999px;border:0;background:transparent;padding:0;display:grid;place-items:center}
-.scene-dots button::after{content:"";width:12px;height:12px;border-radius:3px;background:rgba(255,255,255,.45)}
-.scene-dots button.on::after{background:#fff}
-.play-btn{border:0;background:#111;color:#fff;font-family:"Manrope",system-ui,sans-serif;font-weight:700;font-size:16px;padding:12px 20px;border-radius:999px;min-height:48px}
+.scene-dots{display:flex;align-items:center;gap:2px;margin-right:12px}
+.scene-dots button{width:18px;height:32px;border-radius:999px;border:0;background:transparent;padding:0;display:grid;place-items:center;transition:width .2s ease}
+.scene-dots button::after{content:"";width:9px;height:9px;border-radius:999px;background:rgba(190,190,190,.85);box-shadow:0 1px 4px rgba(0,0,0,.4);transition:width .2s ease,background .2s ease}
+.scene-dots button.on{width:30px}
+.scene-dots button.on::after{width:22px;height:10px;background:#ffffff}
+.play-btn{position:absolute;right:0;bottom:2px;display:inline-flex;align-items:center;justify-content:center;border:0;background:#14100c;color:#fff;font-family:"Manrope",system-ui,sans-serif;font-weight:700;font-size:13.5px;padding:10px 13px;border-radius:999px;min-height:44px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+.play-tri{color:#ffc53d;font-size:12px;margin-right:7px;line-height:1}
+.game-over .play-btn{position:static}
+@media(max-width:380px){
+  .controls{left:28px;right:28px;top:26px}
+  .toggle button{font-size:14px;padding:8px 12px;min-height:38px}
+  .icon-btn{width:44px;height:44px;border-radius:12px}
+  .play-btn{font-size:13px;padding:10px 12px}
+}
 .play-btn:active{transform:translateY(1px)}
 .game-hud{position:absolute;top:12px;left:14px;right:14px;display:none;justify-content:space-between;align-items:flex-start;gap:10px}
 .hero.playing .game-hud{display:flex}
@@ -166,10 +183,12 @@ section{margin-top:44px}
 .copyright{color:var(--muted);font-weight:600;font-size:14px;margin:20px 0 0}
 .grass{display:block;width:100%;max-width:none;height:110px;margin-top:38px}
 body{overflow-x:clip}
-.bee{position:fixed;right:14px;top:120px;width:42px;height:42px;z-index:40;pointer-events:none;transition:top .25s ease-out;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
-.bee .wing{transform-origin:50% 90%;animation:flap .18s infinite alternate ease-in-out}
-@keyframes flap{from{transform:scaleY(.55)}to{transform:scaleY(1.15)}}
-@media(max-width:640px){.bee{width:34px;height:34px;right:8px}}
+.bee{position:fixed;left:0;top:0;width:52px;height:42px;z-index:40;pointer-events:none;filter:drop-shadow(0 4px 5px rgba(0,0,0,.28));will-change:transform}
+.bee svg{display:block;width:100%;height:100%;overflow:visible}
+/* The bee is a real turning cube, redrawn every frame in JS from a
+   yaw angle: side pose -> front face -> other side, with the wings
+   hinged on the top face and flapping throughout. No flat flip. */
+@media(max-width:640px){.bee{width:43px;height:35px}}
 @media(prefers-reduced-motion:reduce){.bee{display:none}html{scroll-behavior:auto}}
 #agentView{display:none}
 body.agent #agentView{display:block}
@@ -226,20 +245,18 @@ body.agent .grass{margin-top:-28px;position:relative;z-index:2}
 /* Desktop: narrow centered column, reference spacing */
 @media(min-width:761px){
   .wrap{position:relative;padding:22px 8px 0}
-  .controls{position:absolute;top:36px;left:22px;right:22px;z-index:6;padding:0}
-  body:has(.hero.playing) .controls{opacity:0;pointer-events:none}
-  .toggle{padding:3px;background:var(--card)}
-  .toggle button{font-size:13.5px;padding:6px 15px;min-height:34px}
+  .controls{top:36px;left:22px;right:22px}
+  .toggle{padding:4px;border-radius:16px}
+  .toggle button{font-size:14px;padding:7px 17px;min-height:36px;border-radius:12px}
   .ctl-btns{gap:8px}
-  .icon-btn{width:38px;height:38px;border-radius:10px}
-  .icon-btn svg{width:18px;height:18px}
-  body.agent #agentView{padding-top:58px}
-  .hero{border-radius:16px}
+  .icon-btn{width:44px;height:44px;border-radius:12px}
+  .icon-btn svg{width:22px;height:22px}
+  body.agent #agentView{padding-top:66px}
+  .hero{border-radius:20px}
   .hero canvas{height:208px}
-  .hero-ui{inset:auto 14px 14px 14px}
-  .scene-dots{padding:4px;margin-left:108px}
-  .scene-dots button{width:28px;height:28px}
-  .play-btn{font-size:14px;padding:9px 16px;min-height:40px}
+  .hero-ui{inset:auto 14px 12px 14px;height:44px}
+  .scene-dots{margin-right:0}
+  .play-btn{font-size:14.5px;padding:10px 17px;min-height:42px;bottom:1px}
   .profile{gap:16px;margin-top:16px;padding:0 4px}
   .photo{width:96px;height:96px;margin-top:-50px;border-radius:16px;border-width:3px}
   .profile-text{min-width:0}
