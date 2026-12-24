@@ -149,15 +149,22 @@ $("#copyEmailBtn").addEventListener("click",function(){
      contributions API, caches them in localStorage for 7 days, and
      re-renders the green squares from that. If the fetch fails
      (offline / API down) the static snapshot below stays on screen,
-     so the chart is never blank or broken. */
+     so the chart is never blank or broken.
+     24 Dec 2026 force-refresh: the cache key was bumped v1 -> v2, so
+     every visitor's old 7-day cache is ignored and fresh data is
+     fetched on their next load (65 in the last year, incl. 4 on
+     24 Dec). That fresh copy is then cached under v2 and the normal
+     weekly auto-refresh resumes from there. */
   var heat=$("#heat"),countEl=$("#heatCount"),subEl=$("#heatSub"),monthsEl=$("#heatMonths");
   var MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-  var CACHE_KEY="gh-contributions-vedanttembhare92-v1";
+  var CACHE_KEY="gh-contributions-vedanttembhare92-v2";
   var WEEK_MS=7*24*60*60*1000;
   var API="https://github-contributions-api.jogruber.de/v4/vedanttembhare92?y=last";
 
   function renderStatic(){
-    var active={"21,3":[1,"1 contribution on 13 May 2026"],"35,4":[3,"3 contributions on 20 Aug 2026"],"40,3":[3,"3 contributions on 23 Sep 2026"],"48,4":[3,"3 contributions on 19 Nov 2026"]};
+    /* Snapshot of the live chart on 24 Dec 2026 (65 total), used for
+       instant paint and as the offline fallback. */
+    var active={"20,3":[1,"1 contribution on 13 May 2026"],"34,4":[3,"3 contributions on 20 Aug 2026"],"47,4":[3,"3 contributions on 19 Nov 2026"],"51,6":[4,"26 contributions on 19 Dec 2026"],"52,0":[3,"3 contributions on 20 Dec 2026"],"52,2":[4,"15 contributions on 22 Dec 2026"],"52,3":[4,"10 contributions on 23 Dec 2026"],"52,4":[4,"4 contributions on 24 Dec 2026"]};
     var html="";
     for(var c=0;c<53;c++){html+='<div class="col">';
       for(var r=0;r<7;r++){var k=c+","+r;
@@ -241,13 +248,16 @@ $("#copyEmailBtn").addEventListener("click",function(){
 
   renderStatic(); /* instant paint + offline fallback */
 
+  try{window.localStorage.removeItem("gh-contributions-vedanttembhare92-v1");}catch(e){}
   var cache=readCache();
   if(cache&&Date.now()-cache.fetchedAt<WEEK_MS){
     renderLive(cache.data,cache.fetchedAt); /* fresh enough: this week's chart */
     return;
   }
   if(!window.fetch)return;
-  fetch(API).then(function(res){
+  /* no-store: the forced refresh (and each weekly one after it) must
+     come from GitHub, never from a stale HTTP cache. */
+  fetch(API,{cache:"no-store"}).then(function(res){
     if(!res.ok)throw new Error("HTTP "+res.status);
     return res.json();
   }).then(function(data){
