@@ -27,6 +27,38 @@ function beep(freq,dur){
     o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur);
   }catch(e){}
 }
+/* Soft Minecraft-style click for interactive elements (buttons,
+   links, toggles, scene dots, chest cards). Generated with
+   WebAudio — no external file — and respects the sound toggle.
+   Elements that already have their own sound are skipped so
+   nothing doubles up: the Spotify CD, project chests/details
+   (openProject beeps), Play/Play again (startGame beeps), and
+   Fruit Run taps on the canvas (jump beeps; the canvas is not
+   in the selector below). Clicks inside the Spotify embed live
+   in its iframe, so they never reach this listener. */
+function clickSound(){
+  if(!soundOn)return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    var t=audioCtx.currentTime;
+    var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type="triangle";
+    o.frequency.setValueAtTime(620,t);
+    o.frequency.exponentialRampToValueAtTime(240,t+.045);
+    g.gain.setValueAtTime(.045,t);
+    g.gain.exponentialRampToValueAtTime(.001,t+.055);
+    o.connect(g);g.connect(audioCtx.destination);
+    o.start(t);o.stop(t+.06);
+  }catch(e){}
+}
+document.addEventListener("click",function(e){
+  if(e.target.id==="modalBack"){clickSound();return;}
+  var t=e.target.closest?e.target.closest("a,button,[role='button'],input,select,textarea,label"):null;
+  if(!t)return;
+  if(t.id==="cdBtn"||t.id==="playBtn"||t.id==="againBtn"||t.hasAttribute("data-open"))return;
+  clickSound();
+});
 function setMode(agent){
   /* Agent view hides the player; stop the song rather than leave
      it playing with no pause button on screen. */
@@ -290,14 +322,195 @@ $("#allBtn").addEventListener("click",function(){
 });
 (function(){
   var bee=$("#bee");
-  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  function move(){
-    var max=document.documentElement.scrollHeight-window.innerHeight;
-    var p=max>0?window.scrollY/max:0;
-    bee.style.top=(190+p*Math.max(0,window.innerHeight-230))+"px";
-    bee.style.transform="rotate("+Math.sin(window.scrollY/90)*9+"deg)";
+  if(!bee||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  /* Roaming Minecraft bee, like Ritu's: it freely wanders the
+     whole viewport — right, left, up and down — along smooth
+     curved paths, hovers/pauses for a moment (often down near
+     the flowers/grass at the bottom), then sets off somewhere
+     new. She turns in real 3D toward her direction of travel:
+     yaw +1 is the left 3/4 side, yaw 0 is the full front face
+     looking at you, yaw -1 is the right 3/4 side, and changing
+     direction sweeps smoothly through the front — the cube is
+     redrawn from the yaw every frame (front foreshortens, the
+     striped side wraps in/out, shading shifts, wings stay
+     hinged on top and keep flapping). No flat flip. Steering
+     with a capped speed + arrival slow-down gives the curving,
+     unhurried flight instead of straight lines. */
+  var W=52,H=42;
+  function bounds(){
+    W=bee.offsetWidth||52;H=bee.offsetHeight||42;
+    return {minX:6,maxX:Math.max(6,window.innerWidth-W-6),
+            minY:64,maxY:Math.max(64,window.innerHeight-H-10)};
   }
-  window.addEventListener("scroll",move,{passive:true});window.addEventListener("resize",move);move();
+  var b=bounds();
+  var x=b.maxX-4,y=Math.min(190,b.maxY),vx=0,vy=0;
+  var tx=x,ty=y,pauseUntil=0,yaw=1,last=0,seed=Math.random()*1000;
+  /* --- 3D yaw renderer -------------------------------------------
+     Geometry matches the approved side pose exactly at |yaw|=1
+     (front 16..50, side to 74, top to y18) and opens into a
+     square front-facing bee at yaw=0 (front 23..65, wings out
+     both sides). sd is the signed side reveal; everything is
+     continuous through yaw=0, so turning never pops or flips. */
+  var E={};
+  ["WingFarP","WingFarV","Top","TopStripe","TopCap","Side","SideStripe",
+   "SideCap","SideShade","Front","FrontTop","FrontEdge","FrontBase",
+   "Brow1","Brow2","Eye1","Eye2","Cyan1","Cyan2","FrontShade",
+   "WingNearP","WingNearV","Ant1S","Ant1T","Ant2S","Ant2T","Outline"]
+   .forEach(function(n){E[n]=document.getElementById("bee"+n);});
+  var sidePix=document.querySelectorAll("#beeSidePix rect");
+  var frontPix=document.querySelectorAll("#beeFrontPix rect");
+  /* wing keyframes: [front pose, left-side pose]; right side is the
+     mirror about x=45. Vertices: hinge, hinge, tip, tip. */
+  var WING_FAR=[[[30,23],[38,21],[22,6],[14,8]],[[39,24],[54,19],[35,6],[20,11]]];
+  var WING_NEAR=[[[60,23],[52,21],[68,6],[76,8]],[[39,24],[54,19],[76,23],[61,28]]];
+  var VEIN_FAR=[[[22,15.5],[30,13.5]],[[29.5,17.5],[44.5,12.5]]];
+  var VEIN_NEAR=[[[66,15.5],[58,13.5]],[[50,26],[65,21]]];
+  function pts(a){return a.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1);}).join(" ");}
+  function wingPts(key,s,dir,flap){
+    return key[0].map(function(f,i){
+      var side=key[1][i],sx=dir>0?side[0]:90-side[0];
+      var px=f[0]+(sx-f[0])*s, py=f[1]+(side[1]-f[1])*s;
+      if(i>=2)py+=flap; /* tips flap, hinge points stay attached */
+      return [px,py];
+    });
+  }
+  function veinPts(key,s,dir,flap){
+    return key[0].map(function(f,i){
+      var side=key[1][i],sx=dir>0?side[0]:90-side[0];
+      return [f[0]+(sx-f[0])*s, f[1]+(side[1]-f[1])*s+flap*0.5];
+    });
+  }
+  function renderBee(flap){
+    var sd=Math.sin(yaw*Math.PI/2), s=Math.abs(sd), dir=yaw>=0?1:-1;
+    var fw=42-8*s;                 /* front width: 42 front, 34 side */
+    var dx=24*sd, dy=-(4+4*s);     /* depth vector to the back face */
+    var total=fw+Math.abs(dx), fx=45-total/2+(dir>0?0:Math.abs(dx));
+    var jx=dir>0?fx+fw:fx;         /* front/side junction edge x */
+    var ox=dir>0?fx:fx+fw;         /* opposite front edge x */
+    function band(f1,f2){ /* stripe band across the top, along depth */
+      return pts([[fx+dx*f1,26+dy*f1],[fx+fw+dx*f1,26+dy*f1],
+                  [fx+fw+dx*f2,26+dy*f2],[fx+dx*f2,26+dy*f2]]);
+    }
+    function sideBand(f1,f2){ /* stripe band down the side face */
+      return pts([[jx+dx*f1,26+dy*f1],[jx+dx*f2,26+dy*f2],
+                  [jx+dx*f2,64+dy*f2],[jx+dx*f1,64+dy*f1]]);
+    }
+    E.Top.setAttribute("points",band(0,1));
+    E.TopStripe.setAttribute("points",band(0.375,0.583));
+    E.TopCap.setAttribute("points",band(0.708,1));
+    E.Side.setAttribute("points",sideBand(0,1));
+    E.SideStripe.setAttribute("points",sideBand(0.375,0.583));
+    E.SideCap.setAttribute("points",sideBand(0.708,1));
+    E.SideShade.setAttribute("points",pts([[jx,58],[jx+dx,58+dy],[jx+dx,64+dy],[jx,64]]));
+    /* side pixels ride along the depth direction */
+    [[0.15,33],[0.2,43],[0.1,50]].forEach(function(p,i){
+      sidePix[i].setAttribute("x",(jx+dx*p[0]).toFixed(1));
+      sidePix[i].setAttribute("y",(p[1]+dy*p[0]).toFixed(1));
+      sidePix[i].setAttribute("opacity",s<0.25?"0":"1");
+    });
+    function rect(el,x,w){el.setAttribute("x",x.toFixed(1));el.setAttribute("width",w.toFixed(1));}
+    rect(E.Front,fx,fw);rect(E.FrontTop,fx,fw);rect(E.FrontBase,fx,fw);
+    rect(E.FrontShade,fx,fw);
+    E.FrontShade.setAttribute("opacity",(0.13*s).toFixed(3));
+    E.FrontEdge.setAttribute("x",fx.toFixed(1));
+    /* eyes/brows/cyan as fractions of the front face, so they
+       spread apart facing you and foreshorten as she turns */
+    rect(E.Brow1,fx+fw*0.088,fw*0.294);rect(E.Eye1,fx+fw*0.088,fw*0.294);
+    rect(E.Brow2,fx+fw*0.618,fw*0.294);rect(E.Eye2,fx+fw*0.618,fw*0.294);
+    rect(E.Cyan1,fx+fw*0.265,fw*0.118);rect(E.Cyan2,fx+fw*0.618,fw*0.118);
+    [[0.235,31],[0.735,32],[0.441,54],[0.147,50],[0.794,52]].forEach(function(p,i){
+      frontPix[i].setAttribute("x",(fx+fw*p[0]).toFixed(1));
+      frontPix[i].setAttribute("y",p[1]);
+    });
+    /* antennae: stalks spread with the face, tips bend toward the
+       way she faces at the sides and stand straight facing you */
+    [0.147,0.647].forEach(function(f,i){
+      var sx=fx+fw*f;
+      (i?E.Ant2S:E.Ant1S).setAttribute("x",sx.toFixed(1));
+      (i?E.Ant2T:E.Ant1T).setAttribute("x",(sx-1.5-dir*s*1.5).toFixed(1));
+    });
+    E.WingFarP.setAttribute("points",pts(wingPts(WING_FAR,s,dir,flap*0.85)));
+    E.WingFarV.setAttribute("points",pts(veinPts(VEIN_FAR,s,dir,flap*0.85)));
+    E.WingNearP.setAttribute("points",pts(wingPts(WING_NEAR,s,dir,flap)));
+    E.WingNearV.setAttribute("points",pts(veinPts(VEIN_NEAR,s,dir,flap)));
+    E.Outline.setAttribute("d",
+      "M"+fx.toFixed(1)+" 26h"+fw.toFixed(1)+"v38h"+(-fw).toFixed(1)+"z"+
+      "M"+jx.toFixed(1)+" 26L"+(jx+dx).toFixed(1)+" "+(26+dy).toFixed(1)+
+      "L"+(jx+dx).toFixed(1)+" "+(64+dy).toFixed(1)+"L"+jx.toFixed(1)+" 64z"+
+      "M"+fx.toFixed(1)+" 26h"+fw.toFixed(1)+
+      "L"+(fx+fw+dx).toFixed(1)+" "+(26+dy).toFixed(1)+
+      "L"+(fx+dx).toFixed(1)+" "+(26+dy).toFixed(1)+"z");
+  }
+  renderBee(0);
+  function pickTarget(now){
+    b=bounds();
+    /* ~40% of trips end low, near the flowers/grass, to hover there */
+    var low=Math.random()<0.4;
+    tx=b.minX+Math.random()*(b.maxX-b.minX);
+    ty=low? b.maxY-Math.random()*Math.min(150,(b.maxY-b.minY)*0.3)
+          : b.minY+Math.random()*(b.maxY-b.minY);
+    /* keep trips worthwhile: not a tiny hop */
+    if(Math.hypot(tx-x,ty-y)<140){
+      tx=b.minX+(b.maxX-b.minX)*(x<(b.minX+b.maxX)/2?0.65+Math.random()*0.35:Math.random()*0.35);
+    }
+  }
+  pickTarget(0);
+  window.addEventListener("resize",function(){
+    b=bounds();
+    x=Math.min(Math.max(x,b.minX),b.maxX);
+    y=Math.min(Math.max(y,b.minY),b.maxY);
+    tx=Math.min(Math.max(tx,b.minX),b.maxX);
+    ty=Math.min(Math.max(ty,b.minY),b.maxY);
+  });
+  function move(now){
+    requestAnimationFrame(move);
+    var dt=Math.min(0.05,last?(now-last)/1000:0.016);last=now;
+    if(document.hidden||document.body.classList.contains("agent"))return;
+    var t=now/1000;
+    if(now<pauseUntil){
+      /* hovering in place: ease to a stop, just bob */
+      vx*=0.9;vy*=0.9;x+=vx*dt;y+=vy*dt;
+    }else{
+      var dx=tx-x,dy=ty-y,dist=Math.hypot(dx,dy);
+      if(dist<14){
+        /* arrived: pause and hover (longer down near the bottom) */
+        var nearBottom=ty>b.maxY-170;
+        pauseUntil=now+(nearBottom?1800+Math.random()*2200:900+Math.random()*1600);
+        pickTarget(now);
+      }else{
+        /* desired velocity toward target, slowing on approach,
+           plus a gentle perpendicular wander so paths curve */
+        var speed=Math.min(105,28+dist*0.55);
+        var wob=Math.sin(t*1.7+seed)*26+Math.sin(t*0.63+seed*2)*18;
+        var desX=(dx/dist)*speed+(-dy/dist)*wob;
+        var desY=(dy/dist)*speed+(dx/dist)*wob*0.7+Math.sin(t*2.3+seed)*10;
+        var ease=1-Math.pow(0.0015,dt); /* smooth steering */
+        vx+=(desX-vx)*ease;vy+=(desY-vy)*ease;
+        x+=vx*dt;y+=vy*dt;
+        b=bounds();
+        if(x<b.minX){x=b.minX;vx=Math.abs(vx)*0.6;}
+        if(x>b.maxX){x=b.maxX;vx=-Math.abs(vx)*0.6;}
+        if(y<b.minY){y=b.minY;vy=Math.abs(vy)*0.6;}
+        if(y>b.maxY){y=b.maxY;vy=-Math.abs(vy)*0.6;}
+      }
+    }
+    /* Turn toward travel direction in 3D: mostly-horizontal flight
+       shows the full side, diagonal flight a 3/4 front, and
+       hovering / vertical drift turns her to face you. Yaw eases
+       at a steady rate, so reversing direction is a smooth turn
+       through the front face (~0.7s), never a flip. */
+    var yawTarget=Math.max(-1,Math.min(1,-vx/60))/(1+Math.abs(vy)/110);
+    if(now<pauseUntil)yawTarget=0;
+    yaw+=(yawTarget-yaw)*Math.min(1,dt*3.1);
+    var flap=Math.sin(t*19.6)*3.1; /* ~3.1 wingbeats/sec, as before */
+    renderBee(flap);
+    var bob=Math.sin(t*3.4)*3.2;
+    /* a touch bigger facing you (closer), gentle bank into travel */
+    var scale=1+0.07*(1-Math.abs(Math.sin(yaw*Math.PI/2)));
+    var bank=Math.max(-6,Math.min(6,vx*0.045));
+    bee.style.transform="translate3d("+x.toFixed(1)+"px,"+(y+bob).toFixed(1)+"px,0) rotate("+bank.toFixed(2)+"deg) scale("+scale.toFixed(3)+")";
+  }
+  requestAnimationFrame(move);
 })();
 (function(){
   var cv=$("#scene"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
